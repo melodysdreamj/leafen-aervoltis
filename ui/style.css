@@ -1190,37 +1190,6 @@ meter {
   }
 }
 
-.language {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  border: 1px solid #b0e5ff88;
-  border-radius: 8px;
-  color: white;
-  background: #061d50df;
-  padding: 0 9px;
-  font-size: clamp(14px, 1.1vw, 20px);
-}
-.language select {
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  border: 0;
-  background: #092052;
-  color: inherit;
-  outline-offset: 3px;
-}
-.language svg {
-  width: 1.4em;
-  height: 1.4em;
-}
-.language:focus-within,
-.language:hover {
-  background: #184b90;
-}
-.language:hover select {
-  background: #184b90;
-}
 html:lang(en) .kr {
   letter-spacing: 0.18em;
 }
@@ -1253,11 +1222,6 @@ html:lang(ja) .tile {
   overflow-wrap: anywhere;
 }
 @media (max-width: 730px) {
-  .language {
-    padding: 0 6px;
-    gap: 3px;
-    font-size: 13px;
-  }
   html:not(:lang(ko)) .tabs .btn {
     font-size: 12px;
   }
@@ -1289,9 +1253,6 @@ html:lang(ja) .tile {
   }
 }
 @media (max-width: 370px) {
-  .language svg {
-    display: none;
-  }
   html:not(:lang(ko)) .tabs .btn,
   html:not(:lang(ko)) .tile {
     font-size: 10px;
@@ -1328,4 +1289,647 @@ html:lang(zh) p {
   html:lang(ja) .lab .branch small {
     letter-spacing: -0.03em;
   }
+}
+
+/* Language picker and locale-dependent wrapping */
+#tools #language {
+  width: auto;
+  max-width: min(45vw, 235px);
+  padding: 0 0.68em;
+  gap: 0.48em;
+  font-size: clamp(14px, 1.1vw, 20px);
+  height: auto;
+}
+#language b {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#language span {
+  font-size: 1.1em;
+  line-height: 1;
+  transform: translateY(-0.12em);
+}
+#language svg {
+  width: 1.32em;
+  height: 1.32em;
+}
+#localeDialog {
+  color: white;
+  background: linear-gradient(135deg, #102f5b, #061531 58%);
+  width: min(728px, 94vw);
+  max-width: 96vw;
+  max-height: 92dvh;
+  padding: clamp(14px, 3vw, 26px);
+  border: 1px solid #6dcaf0;
+  border-top: 4px solid #67e3ff;
+  border-radius: 12px;
+  box-shadow: 0 24px 80px #000a;
+  overflow: hidden;
+}
+#localeDialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#localeDialog::backdrop {
+  background: #010c27be;
+  backdrop-filter: blur(6px);
+}
+#localeDialog .top {
+  margin: 0;
+}
+#localeDialog h1 {
+  font-size: clamp(21px, 4vw, 30px);
+}
+#localeClose {
+  font: normal 27px/1 system-ui;
+  width: 38px;
+  height: 38px;
+}
+.localeFilter {
+  display: flex;
+  align-items: center;
+  background: #051532;
+  border: 1px solid #476491;
+  border-radius: 7px;
+  gap: 10px;
+  padding: 0 12px;
+  color: #9ee2ff;
+  min-height: 46px;
+}
+.localeFilter:focus-within {
+  border-color: #67e3ff;
+}
+.localeFilter input {
+  background: none;
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  outline: none;
+  border: none;
+  font-size: 16px;
+  color: white;
+}
+.localeFilter output {
+  font:
+    700 13px Consolas,
+    monospace;
+  direction: ltr;
+}
+#localeList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  overflow-y: auto;
+  min-height: 60px;
+  max-height: 55dvh;
+  scrollbar-color: #5897c9 #0a1e3b;
+  scrollbar-width: thin;
+  padding: 3px;
+  overscroll-behavior: contain;
+}
+#localeList button {
+  display: block;
+  position: relative;
+  text-align: start;
+  padding: 9px 12px;
+  border: 1px solid #476491;
+  border-radius: 6px;
+  background: #163461;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#localeList button:hover {
+  background: #21477c;
+}
+#localeList b,
+#localeList small {
+  display: block;
+  line-height: 1.4;
+  text-align: inherit;
+  font-family: system-ui, sans-serif;
+}
+#localeList b {
+  font-size: 16px;
+  padding-inline-end: 10px;
+}
+#localeList small {
+  font-size: 12px;
+  color: #b6d5f3;
+  margin-top: 2px;
+  font-weight: 500;
+}
+#localeList button[aria-pressed="true"] {
+  background: #423920;
+  color: #ffda54;
+  border-color: #ffcd3a;
+}
+#localeList button[aria-pressed="true"]:after {
+  content: "✓";
+  position: absolute;
+  inset-inline-end: 9px;
+  top: 10px;
+}
+#home,
+#field,
+#arena,
+#range,
+.map canvas,
+#url,
+#code,
+.mono,
+.kr,
+.map b,
+.testbuttons {
+  direction: ltr;
+}
+:root[dir="rtl"] #modes,
+:root[dir="rtl"] #team,
+:root[dir="rtl"] #sidebar,
+:root[dir="rtl"] #compact {
+  direction: rtl;
+}
+:root[dir="rtl"] nav button svg:last-child {
+  scale: -1 1;
+}
+:root[dir="rtl"] .push {
+  margin-right: 0;
+  margin-left: auto;
+}
+:root[dir="rtl"] .difficulty {
+  margin-left: 0;
+  margin-right: auto;
+}
+:root[dir="rtl"] .branch button,
+:root[dir="rtl"] .map {
+  text-align: right;
+}
+:root[dir="rtl"] em {
+  unicode-bidi: isolate;
+}
+html:not(:lang(ko)) p {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+html:not(:lang(ko)) .btn,
+html:not(:lang(ko)) h1,
+html:not(:lang(ko)) h2,
+html:not(:lang(ko)) .seat,
+html:not(:lang(ko)) .map span,
+html:not(:lang(ko)) nav button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html:not(:lang(ko)) .bottom {
+  flex-wrap: wrap;
+}
+html:not(:lang(ko)) .bottom .btn {
+  min-width: 0;
+  max-width: 100%;
+}
+html:not(:lang(ko)) nav button span {
+  font-size: 0.92em;
+  line-height: 1.2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html:not(:lang(ko)) .difficulty {
+  max-width: 100%;
+  flex-shrink: 1;
+}
+html:not(:lang(ko)) .difficulty div {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+html:not(:lang(ko)) .row {
+  flex-wrap: wrap;
+}
+html:not(:lang(ko)) #code,
+html:not(:lang(ko)) #url {
+  min-width: 0;
+  flex: 1 1 150px;
+}
+html:not(:lang(ko)) .map strong {
+  white-space: normal;
+}
+html:not(:lang(ko)) .tabs .btn {
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+html:not(:lang(ko)) .tabs {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+html:not(:lang(ko)) .branch {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+html:not(:lang(ko)) .seat {
+  overflow-wrap: anywhere;
+}
+html:not(:lang(ko)) .pass,
+html:not(:lang(ko)) .combo {
+  overflow-wrap: anywhere;
+}
+html:not(:lang(ko)) .pilots {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+html:not(:lang(ko)) .seat canvas {
+  max-width: 100%;
+  height: auto;
+}
+html:not(:lang(ko)) .details > div,
+html:not(:lang(ko)) .push {
+  min-width: 0;
+}
+html:not(:lang(ko)) .kr {
+  letter-spacing: 0.16em;
+}
+html:not(:lang(ko)) .stat h2 {
+  font-size: 1.1em;
+}
+html:not(:lang(ko)) #sidebar,
+html:not(:lang(ko)) #team {
+  max-height: 96vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+html:not(:lang(ko)) :is(.lab, .box) .bottom .btn {
+  white-space: normal;
+}
+html:where(
+    :lang(ar),
+    :lang(he),
+    :lang(fa),
+    :lang(ur),
+    :lang(my),
+    :lang(km),
+    :lang(ta),
+    :lang(kn),
+    :lang(ml),
+    :lang(si),
+    :lang(bn),
+    :lang(hi),
+    :lang(th)
+  )
+  :is(h1, h2, button, em, span) {
+  letter-spacing: normal;
+  font-style: normal;
+}
+@media (max-width: 730px) {
+  #localeList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #localeList button {
+    padding: 9px;
+  }
+  #localeList b {
+    font-size: 14px;
+  }
+  #localeList small {
+    font-size: 11px;
+  }
+  #tools #language {
+    padding: 0 8px;
+    gap: 5px;
+  }
+  html:not(:lang(ko)) .bottom {
+    row-gap: 8px;
+  }
+  html:not(:lang(ko)) .bottom .btn {
+    flex: 1 1 28%;
+    font-size: 13px;
+  }
+  html:not(:lang(ko)) .bottom .push {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+  html:not(:lang(ko)) .difficulty {
+    margin: auto;
+    max-width: 100%;
+  }
+  html:not(:lang(ko)) .difficulty .btn {
+    margin: 0;
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  html:not(:lang(ko)) nav button {
+    min-height: 3.25em;
+    height: auto;
+    padding-block: 0.45em;
+  }
+  html:not(:lang(ko)) #compact {
+    padding-inline: 8px;
+    text-align: center;
+    gap: 2px;
+  }
+  html:not(:lang(ko)) #compact b {
+    font-size: clamp(10px, 3.4vw, 14px);
+  }
+  html:not(:lang(ko)) #roster {
+    font-size: 10px;
+    gap: 6px;
+  }
+}
+@media (max-height: 480px) {
+  #localeDialog[open] {
+    gap: 6px;
+    padding: 8px;
+  }
+  #localeDialog .top em {
+    display: none;
+  }
+  #localeDialog h1 {
+    font-size: 19px;
+  }
+  #localeList {
+    max-height: 48dvh;
+  }
+}
+#modes small,
+.mono {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Flight records */
+#tools [data-a="ranking"],
+.rankLink {
+  color: var(--gold);
+  border-color: #f8cb72a1;
+}
+#ranking {
+  box-sizing: border-box;
+  color: white;
+  background:
+    radial-gradient(ellipse at 4% 0%, #173d66, transparent 48%),
+    linear-gradient(150deg, #0a2447, #040e26);
+  border: 1px solid #81bee8;
+  border-top: 3px solid var(--gold);
+  width: min(640px, 94vw);
+  max-width: 96vw;
+  max-height: 92dvh;
+  padding: clamp(12px, 2.5vw, 24px);
+  border-radius: 14px;
+  box-shadow: 0 18px 90px #000b;
+  margin: auto;
+  font-size: 16px;
+  overflow: auto;
+}
+#ranking::backdrop {
+  background: #000a20bf;
+  backdrop-filter: blur(6px);
+}
+#ranking[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rankHeader,
+.rankLink,
+#rankSize,
+#rankFilters {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.rankHeader > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rankHeader > svg {
+  width: 42px;
+  height: 42px;
+  color: var(--gold);
+  margin-inline-end: 5px;
+}
+.rankHeader h1 {
+  font-size: clamp(21px, 4.5vw, 31px);
+  line-height: 1.2;
+  margin: 3px 0 0;
+}
+#rankScope {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: #8deaff;
+  font-style: normal;
+}
+.rankHeader .square {
+  font-size: 16px;
+  flex: none;
+}
+#rankSize {
+  gap: 5px;
+}
+#rankSize button,
+#rankFilters select,
+.rankLink {
+  background: #081933;
+  color: #d0ecff;
+  border-radius: 6px;
+  border: 1px solid #4278a5;
+  min-width: 0;
+  padding: 10px 6px;
+  line-height: 1.25;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#rankSize button {
+  flex: 1 1 16%;
+  overflow-wrap: anywhere;
+}
+#rankSize button:first-child {
+  flex-basis: 39%;
+}
+#rankSize button[aria-pressed="true"] {
+  color: #08152b;
+  background: linear-gradient(#ffefa0, #ffbc46);
+  border-color: #ffda80;
+}
+#rankSize button:only-child {
+  cursor: default;
+  padding: 6px;
+}
+#rankFilters select {
+  width: 40%;
+  font-weight: 600;
+  flex: auto;
+  border-color: #4077aa;
+  color: white;
+  background: #102b52;
+  text-overflow: ellipsis;
+}
+#rankFilters select:first-child {
+  width: 60%;
+}
+#rankList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 96px;
+  scrollbar-color: #3881b9 #091b36;
+}
+.rankRow {
+  display: grid;
+  grid-template-columns: minmax(38px, 10%) 1fr auto;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.3;
+  padding: 12px 8px;
+  border-bottom: 1px solid #9bdfff29;
+}
+.rankRow strong {
+  text-align: center;
+  color: #accbe7;
+  font-size: 18px;
+  font-style: italic;
+}
+.rankRow:first-child strong,
+.rankRow:first-child div:last-child b,
+.rankLink svg {
+  color: var(--gold);
+}
+.rankRow div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rankRow div:last-child {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  max-width: 10em;
+}
+.rankRow b {
+  font-size: 16px;
+}
+.rankRow span,
+.rankRow small {
+  display: block;
+  color: #aacbe9;
+  font-weight: 500;
+  margin-top: 3px;
+  font-size: 13px;
+}
+.rankRow .rankClear,
+.rankRow small {
+  color: #65f6d1;
+}
+.rankRow small {
+  display: inline-block;
+  margin-inline-start: 8px;
+  font-weight: bold;
+}
+.rankMe {
+  background: linear-gradient(100deg, #11628475, #15456f57);
+  border-inline-start: 3px solid #49e0ff;
+}
+#rankList .rankEmpty {
+  color: #b7dcf9;
+  font-size: 16px;
+  text-align: center;
+  padding: 34px 0;
+}
+.rankLink {
+  padding: 8px 12px;
+  margin-top: 14px;
+  background: #164574;
+  border-color: #488bbc;
+  justify-content: center;
+  width: 100%;
+  flex-wrap: wrap;
+}
+.rankLink:hover,
+#rankSize button:hover {
+  border-color: var(--gold);
+}
+.rankLink svg {
+  width: 21px;
+  height: 21px;
+}
+#finishRank {
+  color: #96f0f6;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+#finishRank:empty {
+  display: none;
+}
+@media (max-width: 600px) {
+  #tools {
+    gap: 5px;
+    max-width: 96vw;
+  }
+  #tools button.square {
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  #tools #language {
+    min-width: 0;
+    max-width: min(42vw, calc(94vw - 174px));
+  }
+  #ranking[open] {
+    gap: 10px;
+  }
+  .rankHeader > svg {
+    display: none;
+  }
+  .rankHeader .square {
+    font-size: 14px;
+  }
+  .rankRow {
+    gap: 5px;
+    padding: 10px 3px;
+    grid-template-columns: minmax(26px, 9%) 1fr auto;
+  }
+  .rankRow strong,
+  .rankRow b {
+    font-size: 14px;
+  }
+  .rankRow span,
+  .rankRow small {
+    font-size: 11px;
+  }
+  .rankRow div:last-child {
+    max-width: 7em;
+  }
+  #rankFilters select,
+  #rankSize button {
+    font-size: 13px;
+  }
+}
+@media (max-height: 470px) {
+  #ranking[open] {
+    gap: 6px;
+    padding: 8px;
+  }
+  .rankHeader h1 {
+    font-size: 20px;
+  }
+  #rankSize button,
+  #rankFilters select {
+    padding-block: 6px;
+  }
+}
+.rankRow[data-medal="1"] strong {
+  color: var(--gold);
+}
+.rankRow[data-medal="2"] strong {
+  color: #e1ecff;
+}
+.rankRow[data-medal="3"] strong {
+  color: #ffad73;
+}
+.rankCurrent {
+  box-shadow: inset 0 0 0 1px #ffcc60;
+  border-radius: 5px;
+}
+.rankCurrent strong {
+  color: var(--gold);
 }

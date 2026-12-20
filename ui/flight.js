@@ -133,6 +133,7 @@ function launch() {
   send();
 }
 function enter() {
+  boards.close();
   resetInput();
   theme = -1;
   heard.clear();
@@ -404,6 +405,7 @@ function receive(str) {
       runID = f.runID;
       game = unpack(f.g);
       if (start) enter();
+      else if (game.end) boards.summary(game);
       lastFrame = performance.now();
     } else if (game) {
       game = null;
@@ -503,7 +505,7 @@ renderTitle(false);
 if (framed)
   leaf.context.then((c) => {
     if (!manualLanguage && mode === "home") {
-      selectLanguage(c.language || "ko");
+      selectLanguage(c.language || "en");
       renderTitle(false);
     }
     if (c.guest) {

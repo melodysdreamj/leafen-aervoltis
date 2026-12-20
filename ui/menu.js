@@ -1,5 +1,8 @@
 "use strict";
 const paths = {
+  trophy:
+    "M7 3h10v6a5 5 0 0 1-10 0V3 M7 5H3v2q0 5 6 5 M17 5h4v2q0 5-6 5 M12 14v5 M8 21h8 M10 19h4",
+  refresh: "M20 11a8 8 0 1 0-2 7 M20 4v7h-7",
   plane: "M12 2 14 5V9L22 15V17L14 14V19L17 21V22L12 21 7 22V21L10 19V14L2 17V15L10 9V5Z",
   team: "M15 21v-2a6 6 0 0 0-12 0v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 4a4 4 0 0 1 0 7 M18 14q4 1 4 7",
   bolt: "M14 2 4 14h7l-1 8 10-12h-7Z",
@@ -40,6 +43,7 @@ function page(id, en, ko, content, small = false, close = "home") {
   panel.innerHTML = `<div class="box ${small ? "narrow" : ""}"><div class="top"><div><em>${en}</em><h1>${ko}</h1></div>${close ? square(close, L("닫기"), "close") : ""}</div>${content}</div>`;
 }
 function home() {
+  boards.close();
   disconnect();
   $("home").inert = $("tools").inert = false;
   mode = "home";
@@ -71,6 +75,7 @@ function renderSoloTitle() {
 function renderTools() {
   $("tools").innerHTML =
     picker() +
+    square("ranking", L("순위표"), "trophy") +
     square("help", L("조작 방법"), "help") +
     square(
       "audio",
@@ -242,14 +247,15 @@ function coop() {
       ? `
  <p>${L("방을 만들고 친구에게 초대 링크를 보내세요. 같은 리펜 서버의 멤버라면 방 코드로도 입장할 수 있습니다.")}</p><br>
  ${btn("create", icon("team") + L("방 만들기"), "gold")}<hr>
- <em>JOIN　/　${L("방 코드")}</em><div class="row"><input maxlength="12" id="code" placeholder="${L("영문과 숫자 8자리")}" aria-label="${L("방 코드")}" autocomplete="off">${btn("join", L("참가"))}</div>`
-      : `<p>${L("이 파일은 싱글 플레이용입니다. 리펜에서 aervoltis-2.0.1.zip을 설치하고 협동 출격을 선택하세요. 링크 초대는 서버 관리자가 앱의 게스트 참여를 허용하면 사용할 수 있습니다.")}</p><div class="bottom">` +
+ <em>JOIN　/　${L("방 코드")}</em><div class="row"><input maxlength="12" id="code" dir="ltr" placeholder="${L("영문과 숫자 8자리")}" aria-label="${L("방 코드")}" autocomplete="off">${btn("join", L("참가"))}</div>`
+      : `<p>${L("이 파일은 싱글 플레이용입니다. 리펜에서 aervoltis-2.1.0.zip을 설치하고 협동 출격을 선택하세요. 링크 초대는 서버 관리자가 앱의 게스트 참여를 허용하면 사용할 수 있습니다.")}</p><div class="bottom">` +
           btn("home", L("돌아가기"), "gold") +
           "</div>",
     true,
   );
 }
 function lobby() {
+  boards.close();
   page(
     "lobby",
     "SQUADRON　/　" + room,
@@ -259,7 +265,7 @@ function lobby() {
  <div class="pilots"></div><p>${L("동료 가까이에서 구조 · 4초 내 궁극기 연속 사용으로 합동 공격")}</p>
  ${
    host
-     ? `<div class="row"><span class="mono">CODE　${room}</span>${btn("invite", icon("link") + (link ? L("링크 복사") : L("초대 링크 만들기")))}<input id="url" readonly aria-label="${L("초대 링크")}" ${link ? "" : "hidden"}></div>
+     ? `<div class="row"><span class="mono">CODE　${room}</span>${btn("invite", icon("link") + (link ? L("링크 복사") : L("초대 링크 만들기")))}<input id="url" dir="ltr" readonly aria-label="${L("초대 링크")}" ${link ? "" : "hidden"}></div>
  <p id="note">${L("게스트 링크는 2시간 동안 유효하며 최대 3명에게 공유할 수 있습니다.")}</p>`
      : ""
  }
@@ -326,16 +332,20 @@ function results() {
  <h2>${pad(stage + 1)}　${stages[stage][0]} · ${difficulties[game.difficulty]}</h2><hr><em>SCORE</em><h1 style="color:var(--gold)">${game.score.toLocaleString()}</h1>
  <p>${L("격파")} ${game.kills} · ${L("시설")} ${game.ground} · ${L("최대 연속")} ${game.peak} · ${L("스침")} ${game.grazes}<br>${L("이번 실행 최고 점수")} ${localBest.toLocaleString()}</p><br>
  ${game.players.map((p) => '<p style="color:' + colors[p.s] + '">' + (p.s + 1) + "P　" + p.frags + `${L("대 격추")}　` + guns[p.l[0]][0] + " Lv." + p.m + " / " + subs[p.l[1]][0] + " Lv." + p.b + "</p>").join("")}
+ ${guest && conn ? '<p id="finishRank" aria-live="polite"></p>' : `<button class="rankLink" data-a="ranking">${icon("trophy")}${L("순위표")}<span id="finishRank" aria-live="polite"></span></button>`}
  <div class="bottom">${btn("exit", L("타이틀"))}${conn ? (host ? btn("regroup", L("대기실로"), "gold") : `<p>${L("편대장이 대기실로 돌아올 때까지 기다려 주세요.")}</p>`) : btn("launch", L("재도전")) + (win && stage < 9 ? btn("next", L("다음 지역"), "gold") : btn("solo", L("지역 선택"), "gold"))}</div>`,
     true,
     "",
   );
+  boards.summary(game);
+  boards.finish(game, runID);
 }
 
 async function action(a) {
   if (!a) return;
   initAudio();
   tone(640, 0.055, 0.025, "square");
+  if (a === "ranking") return boards.open();
   if (a === "audio") {
     sound = !sound;
     document.querySelector("[data-a=audio]").innerHTML = icon(sound ? "sound" : "mute");

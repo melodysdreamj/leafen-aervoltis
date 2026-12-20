@@ -331,9 +331,19 @@ function txt(c, s, x, y, n = 14, color = "white", align = "left") {
   c.textAlign = align;
   c.strokeStyle = "#03122b";
   c.lineWidth = 3;
-  c.strokeText(s, x, y);
+  const limit =
+    align === "center"
+      ? x === 0
+        ? 398
+        : Math.max(80, Math.min(x, 480 - x) * 2 - 8)
+      : x === 335
+        ? 80
+        : x === 13
+          ? 155
+          : 430;
+  c.strokeText(s, x, y, limit);
   c.fillStyle = color;
-  c.fillText(s, x, y);
+  c.fillText(s, x, y, limit);
 }
 function streak(c, x, y, w, h, col) {
   rect(c, x - w, y, w * 2, h, col + "66");
