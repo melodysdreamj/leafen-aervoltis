@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "games.aervoltis.squadron",
+  "slug": "aervoltis",
+  "version": "2.0.1",
+  "name": {
+    "en": "Aervoltis",
+    "ko": "에어볼티스",
+    "ja": "Aervoltis · エアヴォルティス",
+    "zh-Hans": "Aervoltis · 艾尔伏蒂斯"
+  },
+  "description": {
+    "en": "Choose a fighter and defend ten skies alone or with friends.",
+    "ko": "전투기와 무장을 선택해 혼자 또는 친구들과 열 개 전장을 돌파하세요.",
+    "ja": "機体を選び、一人でも仲間とでも十の空を守ろう。",
+    "zh-Hans": "选择战机，独自或与好友一起守卫十片天空。"
+  },
+  "developer": {
+    "name": "Aervoltis contributors",
+    "keyFingerprint": "d4dabd9d6a97d5c40f98d44580f5a8a2bd2ee190a8388431ab54e90872304a7c"
+  },
+  "icon": "ui/icon.svg",
+  "screen": "ui/index.html",
+  "worker": "workers/main.wasm",
+  "devices": [
+    "desktop",
+    "mobile"
+  ],
+  "device": [
+    "fullscreen",
+    "clipboard-write"
+  ],
+  "actions": [
+    "squad"
+  ],
+  "realtime": {
+    "maxParticipants": 4,
+    "maxRooms": 25,
+    "action": "squad",
+    "loop": true
+  },
+  "guests": {
+    "maxPerRoom": 3
+  },
+  "license": "MIT",
+  "changes": {
+    "en": "Play in English, Korean, simplified Chinese or Japanese. Includes ten stages, four fighters and four-player co-op.",
+    "ko": "한국어, 영어, 중국어 간체, 일본어 전환을 지원합니다. 전장 10개, 기체 4종, 최대 4인 협동을 제공합니다.",
+    "ja": "日本語、韓国語、英語、中国語（簡体字）を切り替えられます。全10ステージ、4機種、最大4人の協力プレイに対応。",
+    "zh-Hans": "支持简体中文、韩语、英语及日语切换。包含10个战场、4架战机和最多4人合作模式。"
+  }
+}

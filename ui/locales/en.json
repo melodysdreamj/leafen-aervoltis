@@ -1,0 +1,15 @@
+{
+  "tagline": "Arcade air combat for 1–4 pilots",
+  "solo": "Solo",
+  "coop": "Co-op",
+  "hangar": "Hangar",
+  "launch": "Launch",
+  "back": "Back",
+  "stage": "Stage",
+  "create": "Create room",
+  "join": "Join",
+  "ready": "Ready",
+  "move": "Move",
+  "gear": "Weapons",
+  "ultimate": "Ultimate"
+}

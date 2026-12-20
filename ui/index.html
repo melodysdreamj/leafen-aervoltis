@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
+    />
+    <title>AERVOLTIS · 에어볼티스</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <img id="sky" src="sky.png" alt="" /><img hidden id="maps" src="maps.png" alt="" /><img
+      hidden
+      id="jets"
+      src="jets.png"
+      alt=""
+    />
+    <img hidden id="frontier" src="frontier.png" alt="" /><img
+      hidden
+      id="armada"
+      src="armada.png"
+      alt=""
+    />
+    <div id="shade"></div>
+    <div id="dust"></div>
+    <main id="home">
+      <div class="titlebox">
+        <svg viewBox="0 0 520 226" role="img" aria-label="Aervoltis" class="brand">
+          <defs>
+            <linearGradient id="ice" x2="0" y2="1">
+              <stop stop-color="white" />
+              <stop offset=".5" stop-color="white" />
+              <stop offset=".52" stop-color="#b2e5ff" />
+              <stop offset="1" stop-color="#f5ffff" />
+            </linearGradient>
+            <linearGradient id="sun" x2="0" y2="1">
+              <stop stop-color="#fff699" />
+              <stop offset=".44" stop-color="#ffcf19" />
+              <stop offset=".47" stop-color="#ffa10a" />
+              <stop offset="1" stop-color="#ff4d17" />
+            </linearGradient>
+            <path
+              id="ae"
+              fill-rule="evenodd"
+              d="M0 84L26 0H62L88 84H63L59 68H28L24 84ZM34 49H54L44 17ZM94 0H169V19H118V32H161V51H118V65H169V84H94ZM179 0H249L263 14V44L249 57H244L267 84H236L215 57H203V84H179ZM203 19V38H239V19Z"
+            />
+            <path
+              id="vo"
+              fill-rule="evenodd"
+              d="M0 0H26L44 64L62 0H88L60 85H28ZM92 14L106 0H162L176 14V71L162 85H106L92 71ZM116 20V65H152V20ZM187 0H211V65H262V85H187ZM253 0H338V20H308V85H283V20H253ZM346 0H370V85H346ZM381 85V66H442V53H381V15L396 0H466V19H404V33H466V70L451 85Z"
+            />
+            <g id="emblem">
+              <path
+                d="M277 20H337L329 32H287ZM295 40H325L318 51H305ZM405 20H466L455 32H390ZM385 40H445L434 51H369ZM369 59H424L411 71H354Z"
+              />
+              <path fill="#ffc821" d="M353 0H411L367 32H399L310 90L343 48H313Z" />
+            </g>
+            <g id="both">
+              <use href="#ae" />
+              <use href="#vo" y="97" />
+              <use href="#emblem" />
+            </g>
+          </defs>
+          <g transform="translate(49,14) skewX(-12)" stroke-linejoin="round">
+            <use href="#both" y="11" stroke="#041848" stroke-width="15" />
+            <use href="#both" stroke="#051740" stroke-width="14" />
+            <use href="#both" y="5" fill="#2652ac" stroke="#2652ac" stroke-width="4" />
+            <use href="#ae" fill="url(#ice)" stroke="#fff" stroke-width="2" />
+            <use href="#vo" y="97" fill="url(#sun)" stroke="#fff6b9" stroke-width="2" />
+            <use href="#emblem" fill="url(#ice)" stroke="#fff" stroke-width="2" />
+          </g>
+        </svg>
+        <div class="kr">에어볼티스</div>
+      </div>
+      <nav id="modes"></nav>
+    </main>
+    <header id="tools"></header>
+    <section id="field" hidden>
+      <div id="compact"></div>
+      <div id="roster"></div>
+      <div id="sidebar"></div>
+      <div id="arena">
+        <canvas id="game" width="960" height="1440"></canvas><button id="skill">X</button
+        ><button id="pause" aria-label="일시 정지">Ⅱ</button>
+      </div>
+      <div id="team"></div>
+    </section>
+    <section id="panel" hidden></section>
+    <div id="toast" role="status"></div>
+    <script src="bridge.js"></script>
+    <script src="engine.js"></script>
+    <script src="arsenal.js"></script>
+    <script src="missions.js"></script>
+    <script src="localize.js"></script>
+    <script src="paint.js"></script>
+    <script src="menu.js"></script>
+    <script src="music.js"></script>
+    <script src="flight.js"></script>
+  </body>
+</html>

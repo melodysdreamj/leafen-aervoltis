@@ -1,0 +1,20 @@
+Aervoltis
+
+The project licenses its original contributions, including the game code,
+artwork and documentation, under the MIT License to the extent the
+contributors hold rights in them. The five PNG art sheets were created
+for this project using OpenAI image generation. Screenshots show gameplay.
+Music and effects are synthesized at runtime with the Web Audio API.
+
+Third-party components
+
+ui/bridge.js and worker/host.go come from the Leafen app platform SDK
+at https://github.com/leafen-org/leafen/tree/main/sdk/platform.
+These files retain their Apache License, Version 2.0. The license text is
+included in ui/sdk-license.txt. The bridge is adapted to run as a classic
+script and expose the subset of SDK functions used by the game.
+
+The compiled worker includes Go runtime and standard library code.
+The Go Authors' license is reproduced in ui/go-license.txt.
+
+This independent community game is not affiliated with Leafen.
