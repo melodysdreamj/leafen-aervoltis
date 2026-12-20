@@ -1,6 +1,6 @@
-# Aervoltis · 에어볼티스
+# Aervoltis
 
-A vertical arcade shooter for one to four pilots on [Leafen](https://github.com/leafen-org/leafen). Fly solo in a browser or share a room link with a squad. [한국어 사용 설명서](GUIDE.ko.md)
+A vertical arcade shooter for one to four pilots on [Leafen](https://github.com/leafen-org/leafen). Fly solo in a browser or share a room link with a squad. [Korean guide](GUIDE.ko.md)
 
 ![Aervoltis title screen](screenshots/desktop-1.jpg)
 
@@ -23,7 +23,7 @@ For co-op, an administrator installs the signed `aervoltis-2.0.1.zip` release on
 
 The host simulates combat and needs to keep the game open. A pilot who joins mid-flight can play the next mission. Scores and equipment choices last for the current session.
 
-Use the globe on the title screen to switch between 한국어, English, 简体中文 and 日本語. In Leafen the game starts with your interface language when it is supported. The standalone edition starts in Korean.
+Use the globe on the title screen to switch between English, Korean, simplified Chinese and Japanese. In Leafen the game starts with your interface language when it is supported. The standalone edition starts in Korean.
 
 ![Four-player co-op](screenshots/desktop-4.jpg)
 
