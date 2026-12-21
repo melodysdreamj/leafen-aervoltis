@@ -223,26 +223,7 @@ function hud(g, p) {
     .querySelectorAll("canvas")
     .forEach((v, i) => {
       let c = v.getContext("2d");
-      c.translate(50, 44);
-      c.scale(2, 2);
-      glow(c, 0, 0, 21, arsenal[i][p.l[i]][1]);
-      if (i === 2) {
-        dot(c, 0, 0, 16, ults[p.l[2]][1], 2);
-        for (let j = 0; j < 6; j++) {
-          c.rotate(PI / 3);
-          streak(c, 0, -15, 3, 18, ults[p.l[2]][1]);
-        }
-      } else
-        for (let j of [-1, 0, 1])
-          drawShot(c, {
-            k: p.l[i] + 16 * i,
-            x: j * 11,
-            y: -5 + 5 * Math.abs(j),
-            vx: j * 0.34,
-            vy: -1,
-            a: 1,
-            rocket: i,
-          });
+      ordnance.badge(c, i, p.l[i]);
     });
   $("team").innerHTML =
     "<em>SQUADRON　/　" +
@@ -403,7 +384,9 @@ function receive(str) {
     if (f.g && f.g.team[mine] === id) {
       let start = runID !== f.runID || !game;
       runID = f.runID;
-      game = unpack(f.g);
+      const next = unpack(f.g);
+      if (!start) ordnance.reconnect(game, next);
+      game = next;
       if (start) enter();
       else if (game.end) boards.summary(game);
       lastFrame = performance.now();

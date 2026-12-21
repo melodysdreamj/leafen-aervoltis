@@ -177,51 +177,7 @@ function hangar() {
       craft(c, i, 60, 60, 116);
       return;
     }
-    c.translate(60, 41);
-    if (tab === 2) {
-      dot(c, 0, -5, 28, col, 3);
-      glow(c, 0, -5, 36, col);
-      for (let j = 0; j < 4 + i; j++) {
-        c.rotate((2 * PI) / (4 + i));
-        streak(c, 0, -28, 5, 21, col);
-      }
-      return;
-    }
-    if (!tab && (i === 8 || i === 14)) {
-      effects(
-        c,
-        { x: -36, y: 27, x2: 35, y2: -32, i: 1, a: 0, d: 1, c: col, k: i === 8 ? "beam" : "arc" },
-        2,
-      );
-      return;
-    }
-    if (tab && [2, 5, 12].includes(i)) {
-      dot(c, 0, -4, 24, col + "44");
-      dot(c, 0, -4, 23, col, 3);
-      for (let j = 0; j < 3; j++) {
-        c.rotate((2 * PI) / 3);
-        dot(c, 0, -23, 6, col);
-      }
-      return;
-    }
-    let n = (i === 5 || i === 9 || i === 12) && !tab ? 0 : 1;
-    for (let j = -n; j <= n; j++) {
-      c.save();
-      c.rotate(j * (0.13 + i * 0.036));
-      c.translate(j * (12 + i * 0.3), Math.abs(j) * 6);
-      c.scale(n ? 1.5 : 2.2, n ? 1.5 : 2.2);
-      drawShot(c, {
-        k: tab * 16 + i,
-        x: 0,
-        y: -7,
-        vx: 0,
-        vy: -1,
-        a: 1,
-        r: i === 9 ? 13 : 5,
-        rocket: tab === 1 || i === 2 || i === 5 || i === 10,
-      });
-      c.restore();
-    }
+    ordnance.badge(c, tab, i);
   });
   rangeCtx = $("range").getContext("2d");
   rangeGame = world(0, true);
@@ -248,7 +204,7 @@ function coop() {
  <p>${L("방을 만들고 친구에게 초대 링크를 보내세요. 같은 리펜 서버의 멤버라면 방 코드로도 입장할 수 있습니다.")}</p><br>
  ${btn("create", icon("team") + L("방 만들기"), "gold")}<hr>
  <em>JOIN　/　${L("방 코드")}</em><div class="row"><input maxlength="12" id="code" dir="ltr" placeholder="${L("영문과 숫자 8자리")}" aria-label="${L("방 코드")}" autocomplete="off">${btn("join", L("참가"))}</div>`
-      : `<p>${L("이 파일은 싱글 플레이용입니다. 리펜에서 aervoltis-2.1.0.zip을 설치하고 협동 출격을 선택하세요. 링크 초대는 서버 관리자가 앱의 게스트 참여를 허용하면 사용할 수 있습니다.")}</p><div class="bottom">` +
+      : `<p>${L("이 파일은 싱글 플레이용입니다. 리펜에서 aervoltis-2.2.0.zip을 설치하고 협동 출격을 선택하세요. 링크 초대는 서버 관리자가 앱의 게스트 참여를 허용하면 사용할 수 있습니다.")}</p><div class="bottom">` +
           btn("home", L("돌아가기"), "gold") +
           "</div>",
     true,

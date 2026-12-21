@@ -460,7 +460,7 @@ function drop(g, x, y) {
 }
 function blast(g, b, p) {
   if (b.boom) {
-    fx(g, "ring", b.x, b.y, subs[3][1], b.boom, 15);
+    fx(g, "ring", b.x, b.y, b.ice ? "#82d4ff" : arsenal[+(b.k >= 16)][b.k % 16][1], b.boom, 15);
     for (let e of g.enemies)
       if (near(b, e, b.boom + e.r)) {
         if (b.ice) e.ice = b.ice;
@@ -542,7 +542,7 @@ function stepShots(g) {
         if (!b.zone) {
           fusion(g, p, e);
           if (e.hp > 0 && g.fx.length < 38 && b.i % 3 === 0)
-            fx(g, "spark", b.x, b.y, "#fff", 12, 7);
+            fx(g, "spark", b.x, b.y, arsenal[+(b.k >= 16)][b.k % 16][1], b.rocket ? 23 : 14, 7);
         }
         g.mainDamage = b.k < 16;
         damage(

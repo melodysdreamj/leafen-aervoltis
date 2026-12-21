@@ -445,7 +445,7 @@ const messageIds = {
   "방 코드": "roomCode",
   "영문과 숫자 8자리": "8LettersOrDigits",
   참가: "join",
-  "이 파일은 싱글 플레이용입니다. 리펜에서 aervoltis-2.1.0.zip을 설치하고 협동 출격을 선택하세요. 링크 초대는 서버 관리자가 앱의 게스트 참여를 허용하면 사용할 수 있습니다.":
+  "이 파일은 싱글 플레이용입니다. 리펜에서 aervoltis-2.2.0.zip을 설치하고 협동 출격을 선택하세요. 링크 초대는 서버 관리자가 앱의 게스트 참여를 허용하면 사용할 수 있습니다.":
     "thisFileIsForSoloPlay",
   돌아가기: "back",
   "편대 대기실": "squadLobby",
