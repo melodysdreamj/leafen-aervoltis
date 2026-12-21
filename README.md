@@ -19,7 +19,7 @@ Choose a fighter and try the firing range at levels 1, 4 and 10. Each of the 16 
 
 Open `ui/index.html` locally for solo play. Use arrows, WASD or drag to move. Hold Shift for fine movement. Firing is automatic. Press X, Space or the lightning button for your ultimate. Escape pauses solo play and opens the co-op menu while the battle continues.
 
-For co-op, an administrator installs the signed `aervoltis-2.2.0.zip` release on a Leafen server. Choose Co-op and create a room. Server members can enter the eight-character room code. To invite up to three guests, enable guest links for this app and share the link from the lobby. Guests need to be able to reach the server. Links expire in two hours.
+For co-op, an administrator installs the signed `aervoltis-2.2.1.zip` release on a Leafen server. Choose Co-op and create a room. Server members can enter the eight-character room code. To invite up to three guests, enable guest links for this app and share the link from the lobby. Guests need to be able to reach the server. Links expire in two hours.
 
 The host simulates combat and needs to keep the game open. A pilot who joins mid-flight can play the next mission. Equipment choices last for the current session.
 
@@ -45,7 +45,7 @@ Edit the matching file in `ui/locales/` and run `node tools/locales.cjs` to rebu
 Use the Leafen 0.10.1 CLI and Go 1.27.5. From this repository's root, with Go on the path, run
 
 ```sh
-leafen app build . -o ../aervoltis-2.2.0.zip
+leafen app build . -o ../aervoltis-2.2.1.zip
 ```
 
 The build compiles `worker/` to WebAssembly. The browser loads the JavaScript, CSS and art directly from `ui/`. No asset server or JavaScript build step is needed. Release signing is separate. A local build does not carry the publisher's signature.

@@ -204,7 +204,7 @@ function coop() {
  <p>${L("방을 만들고 친구에게 초대 링크를 보내세요. 같은 리펜 서버의 멤버라면 방 코드로도 입장할 수 있습니다.")}</p><br>
  ${btn("create", icon("team") + L("방 만들기"), "gold")}<hr>
  <em>JOIN　/　${L("방 코드")}</em><div class="row"><input maxlength="12" id="code" dir="ltr" placeholder="${L("영문과 숫자 8자리")}" aria-label="${L("방 코드")}" autocomplete="off">${btn("join", L("참가"))}</div>`
-      : `<p>${L("이 파일은 싱글 플레이용입니다. 리펜에서 aervoltis-2.2.0.zip을 설치하고 협동 출격을 선택하세요. 링크 초대는 서버 관리자가 앱의 게스트 참여를 허용하면 사용할 수 있습니다.")}</p><div class="bottom">` +
+      : `<p>${L("이 파일은 싱글 플레이용입니다. 리펜에서 aervoltis-2.2.1.zip을 설치하고 협동 출격을 선택하세요. 링크 초대는 서버 관리자가 앱의 게스트 참여를 허용하면 사용할 수 있습니다.")}</p><div class="bottom">` +
           btn("home", L("돌아가기"), "gold") +
           "</div>",
     true,
