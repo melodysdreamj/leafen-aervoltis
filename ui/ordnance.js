@@ -6,7 +6,7 @@ const ordnance = (() => {
   const atlas = new Map();
   const ink = "#040e25";
   const paper = "#f7ffff";
-  const color = (k) => (k < 16 ? guns[k][1] : subs[k - 16][1]);
+  const color = (k) => tintOf(k);
   const alpha = (hex, n) =>
     hex.slice(0, 7) +
     round(255 * clamp(n, 0, 1))
@@ -141,6 +141,8 @@ const ordnance = (() => {
     27: [15, 2.65, -1, 6.6, "#09ebd4", 1, "#1182a3"],
     29: [16, 4, 4, 10, "#ff3923", 2, "#ba3245"],
     31: [11, 3, 0, 6.8, "#ed56ff", 1, "#a53187"],
+    // Missiles from modules.
+    36: [12, 3.1, 2, 7.4, "#ff9c3a", 1, "#a34d1a"],
   };
   // External hardware is visible both in the rack and on the flying round.
   function hardware(c, k, h, w, col) {
@@ -220,10 +222,9 @@ const ordnance = (() => {
       for (let j of [-1, 0, 1]) line(c, j * 1.86 - 1, -4, j * 1.86 + 0.3, -1, "#ffce3b", 1);
     }
   }
-  function pod(c, p, side) {
-    const k = p.l[1] + 16,
-      col = color(k);
-    const img = stamp("pod" + k, 13, 18, (s) => {
+  function podImage(k) {
+    const col = color(k);
+    return stamp("pod" + k, 13, 18, (s) => {
       face(
         s,
         [0, -11, -4, -5, -5, 0, -8, 6, -4, 5, -3, 8, 3, 8, 4, 5, 8, 6, 5, 0, 4, -5],
@@ -237,6 +238,11 @@ const ordnance = (() => {
       halo(s, 0, 8, 6, col);
       rect(s, -2, 7, 4, 1.6, paper);
     });
+  }
+  function pod(c, p, side) {
+    const k = p.l[1] + 16,
+      col = color(k),
+      img = podImage(k);
     const x = p.x + side * 29,
       y = p.y + 5;
     put(c, img, x, y, 0.88);
@@ -246,8 +252,9 @@ const ordnance = (() => {
     }
     if (p.sub === 1 && !reduceMotion) flare(c, x, y - 10, 11, col, 1);
   }
-  function pickup(c, d, t, col, label) {
-    const icon = stamp("supply" + d.k, 29, 29, (s) => {
+  function supplyImage(k) {
+    const col = inks[k];
+    return stamp("supply" + k, 29, 29, (s) => {
       halo(s, 0, 0, 29, col);
       face(
         s,
@@ -262,9 +269,11 @@ const ordnance = (() => {
         ramp(s, 0, -14, 0, 14, tint(col, -0.48), "#091a35", ink),
       );
       for (const sign of [-1, 1]) rect(s, sign * 13.4 - 1, -2, 2, 4, paper);
-      txt(s, label, 0, 6, 17, tint(col, 0.4), "center");
+      txt(s, items[k], 0, 6, 17, tint(col, 0.4), "center");
     });
-    put(c, icon, d.x, d.y);
+  }
+  function pickup(c, d, t, col) {
+    put(c, supplyImage(d.k), d.x, d.y);
     if (!reduceMotion) {
       c.save();
       c.translate(d.x, d.y);
@@ -424,6 +433,30 @@ const ordnance = (() => {
     const col = color(k);
     if (airframes[k]) return missile(c, k);
     if (k === 9) return rotor(c, col);
+    if (k === 32 || k === 38) {
+      // Splinters and small pellets.
+      halo(c, 0, 0, 9, col, 1.5, 0.8);
+      face(c, [0, -9, -3.4, 0, 0, 11, 3.4, 0], ramp(c, 0, -9, 0, 11, paper, col, col + "20"), ink, 1);
+      face(c, [0, -8, -1.4, -1, 0, 4, 1.4, -1], paper);
+      return;
+    }
+    if (k === 33) {
+      // Wind blade.
+      halo(c, 0, 0, 17, col, 1, 0.7);
+      for (const s of [1, -1]) {
+        c.save();
+        c.scale(s, s);
+        c.beginPath();
+        c.arc(0, 0, 14, -2.6, 0.2);
+        c.arc(3, 3, 11.5, -0.1, -2.7, true);
+        c.closePath();
+        c.fillStyle = ramp(c, -14, -14, 14, 0, paper, col, col + "50");
+        c.fill();
+        c.restore();
+      }
+      dot(c, 0, 0, 2.6, paper);
+      return;
+    }
     if (k === 7 || k === 13) return crystal(c, col, k === 13);
     if (k === 11 || k === 12) {
       const r = k === 11 ? 8 : 13;
@@ -470,7 +503,7 @@ const ordnance = (() => {
       dot(c, 0, 0, 4, paper);
       flare(c, 0, 0, 13, "#b6edff");
     } else {
-      const rail = k === 1 || k === 6,
+      const rail = k === 1 || k === 6 || k === 35,
         w = rail ? 4 : k === 15 ? 4.5 : 5.2,
         len = rail ? 59 : 30,
         nose = rail ? 14 : 8;
@@ -509,7 +542,7 @@ const ordnance = (() => {
   function reconnect(prev, next) {
     const dt = next.t - prev.t;
     if (dt <= 0 || dt > 9) return;
-    const group = (b, t) => ((t - b.a) * 32 + b.k) * 4 + b.o;
+    const group = (b, t) => ((t - b.a) * 64 + b.k) * 4 + b.o;
     const groups = new Map();
     for (const b of prev.shots) {
       if (!tracks.has(b)) continue;
@@ -535,7 +568,8 @@ const ordnance = (() => {
       if (best >= 0) tracks.set(b, tracks.get(candidates.splice(best, 1)[0]));
     }
   }
-  function ribbon(c, b) {
+  // Extends the history of a shot by its current position, newest first.
+  function track(b) {
     let points = tracks.get(b);
     if (!points) {
       points = [];
@@ -547,6 +581,10 @@ const ordnance = (() => {
       const count = reduceMotion ? 5 : b.rocket ? 14 : b.k === 9 ? 6 : 9;
       if (points.length > count) points.length = count;
     }
+    return points;
+  }
+  function ribbon(c, b) {
+    const points = track(b);
     if (points.length < 3) return;
     const col = color(b.k),
       len = points.length,
@@ -603,7 +641,7 @@ const ordnance = (() => {
     }
     c.save();
     c.rotate(t * 0.023);
-    const core = k === 21;
+    const core = k === 21 || k === 37;
     halo(c, 0, 0, r * 1.2, col, 1, 0.67);
     dot(c, 0, 0, r * 0.97, col + "22");
     for (let j = 0; j < 3; j++) {
@@ -633,6 +671,20 @@ const ordnance = (() => {
     }
     c.restore();
   }
+  // The small wing drone of the module of that name.
+  const wingmanImage = () =>
+    stamp("wingman", 16, 16, (s) => {
+      halo(s, 0, 0, 14, "#ff9d4a", 1, 0.5);
+      face(
+        s,
+        [0, -11, 3, -2, 12, 5, 3, 5, 2, 9, -2, 9, -3, 5, -12, 5, -3, -2],
+        ramp(s, 0, -11, 0, 9, paper, "#ffd0a0", "#c8602a"),
+        ink,
+        1.4,
+      );
+      dot(s, 0, -2, 1.8, "#39deff");
+    });
+  const droneImage = () => stamp("drone", 20, 20, (s) => drone(s, 0, 0, 13, 0));
   function drone(c, x, y, r, t) {
     c.save();
     c.translate(x, y);
@@ -649,6 +701,13 @@ const ordnance = (() => {
     dot(c, 0, 0, 1.45, paper);
     c.restore();
   }
+  function shotImage(k) {
+    const frame = airframes[k],
+      tall = k === 1 || k === 6 || k === 11 || k === 12 || k === 35;
+    return stamp("shot" + k, frame ? 16 : 24, tall ? 61 : k === 9 ? 24 : 34, (s) =>
+      projectile(s, k),
+    );
+  }
   function shot(c, b, t, evo = false) {
     const k = b.k;
     c.save();
@@ -660,7 +719,7 @@ const ordnance = (() => {
     }
     c.rotate(atan2(b.vx, -b.vy));
     const frame = airframes[k];
-    if (k === 9) c.rotate(t * 0.31);
+    if (k === 9 || k === 33) c.rotate(t * 0.31);
     const size =
       k === 9
         ? (b.r || 16) / 17
@@ -689,11 +748,7 @@ const ordnance = (() => {
       halo(c, 0, -2, 10, color(k), 1.75, 0.33);
       for (let j of [-1, 1]) line(c, j * 4, 0, j * 7, 11, color(k) + "bf", 0.84);
     }
-    const tall = k === 1 || k === 6 || k === 11 || k === 12;
-    const img = stamp("shot" + k, frame ? 16 : 24, tall ? 61 : k === 9 ? 24 : 34, (s) =>
-      projectile(s, k),
-    );
-    put(c, img);
+    put(c, shotImage(k));
     c.restore();
   }
   function volley(c, g, me) {
@@ -708,7 +763,7 @@ const ordnance = (() => {
     for (const own of [false, true])
       for (const b of g.shots) {
         if ((b.o === me) !== own) continue;
-        c.globalAlpha = own ? 1 : 0.34;
+        c.globalAlpha = own ? 0.9 : 0.34;
         shot(c, b, b.a, own && tier[b.o]?.[+(b.k >= 16)]);
       }
     c.globalAlpha = 1;
@@ -716,7 +771,7 @@ const ordnance = (() => {
   // Friendly rounds use pointed heads. Threats always keep a dark ring
   // and a white-hot circular core over the other light layers.
   function hazard(c, b) {
-    const col = ["#ff185e", "#ff8024", "#28ecff"][b.k],
+    const col = "#ff1fa2",
       r = b.r;
     const img = stamp(
       "hazard" + b.k,
@@ -724,9 +779,10 @@ const ordnance = (() => {
       15,
       (s) => {
         halo(s, 0, 0, r + 8, col);
-        dot(s, 0, 0, r + 3.1, "#23082f");
+        dot(s, 0, 0, r + 4.5, "#10001a");
+        dot(s, 0, 0, r + 3, "#ffeefa");
         dot(s, 0, 0, r + 1.98, col);
-        dot(s, 0, 0, r + 0.52, b.k === 2 ? "#1c95de" : b.k === 1 ? "#ffc62d" : "#ff4980");
+        dot(s, 0, 0, r + 0.52, b.k === 2 ? "#1c95de" : b.k === 1 ? "#ffc62d" : "#ff80cc");
         dot(s, 0, 0, r * 0.8, b.k === 2 ? "#cbfcff" : "#fff4b2");
         dot(s, -0.55, -0.82, r * 0.56, paper);
         arc(s, r + 1.02, 3.48, 4.95, "#ffffffcf", 1.06);
@@ -738,6 +794,21 @@ const ordnance = (() => {
   }
   function laser(c, z, t) {
     const x = z.x;
+    if (z.a < 0) return;
+    if (z.w !== undefined || z.y > 0) {
+      const y = z.y || 0,
+        tx = x + sin(z.w || 0) * 900,
+        ty = y + cos(z.w || 0) * 900;
+      if (z.a <= 55) {
+        line(c, x, y, tx, ty, "#ff3454aa", 2.4);
+        line(c, x, y, tx, ty, paper, 0.8);
+      } else {
+        line(c, x, y, tx, ty, "#ff1546aa", 30);
+        line(c, x, y, tx, ty, "#ff9d81", 18);
+        line(c, x, y, tx, ty, paper, 7);
+      }
+      return;
+    }
     if (z.a <= 55) {
       c.save();
       c.lineDashOffset = -t * 1.5;
@@ -835,6 +906,17 @@ const ordnance = (() => {
     const col = f.c === "#fff" ? "#fff9df" : f.c;
     c.save();
     c.globalAlpha *= heat;
+    if (f.k === "say") return c.restore();
+    if (f.k === "ghost") {
+      c.globalAlpha *= 0.4;
+      craft(c, r, x, y, 58, (f.x2 || 0) / 100);
+      return c.restore();
+    }
+    if (f.k === "slash") {
+      line(c, x * 2 - f.x2, y * 2 - f.y2, f.x2, f.y2, col, 9 * heat);
+      line(c, x * 2 - f.x2, y * 2 - f.y2, f.x2, f.y2, paper, 3 * heat);
+      return c.restore();
+    }
     if (f.k === "beam" || f.k === "arc") {
       discharge(c, f, t);
       c.restore();
@@ -1151,5 +1233,14 @@ const ordnance = (() => {
     laser,
     reconnect,
     badge,
+    // Shared with the WebGL renderer in stagecraft.js.
+    traced,
+    track,
+    airframe: (k) => airframes[k],
+    image: shotImage,
+    podImage,
+    droneImage,
+    wingmanImage,
+    supplyImage,
   };
 })();

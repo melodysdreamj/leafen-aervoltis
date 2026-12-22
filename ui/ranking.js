@@ -1,6 +1,9 @@
 "use strict";
 // Server boards hold one best per leader. Offline boards keep the ten
 // highest flights on the device so a solo player can compare loadouts.
+// Scores of the first rules cannot be compared with those of today: they stay
+// as they are, as the previous season, and nothing is added to them.
+const SEASON = 2;
 const boards = (() => {
   const modal = document.createElement("dialog");
   modal.id = "ranking";
@@ -12,7 +15,8 @@ const boards = (() => {
   const online = () => framed && !guest;
   const source = () => (online() ? "Leafen" : volatile ? L("이번 세션만") : L("이 기기"));
   const category = (g) => ({
-    stage: g.map,
+    season: SEASON,
+    stage: g.endless ? ENDLESS : g.map,
     difficulty: g.difficulty,
     size: g.team.filter(Boolean).length,
   });
@@ -32,7 +36,7 @@ const boards = (() => {
   const score = (n) => n.toLocaleString(language);
   const pending = new Map();
   function offline(q, flight) {
-    const key = "aervoltis.scores.v1." + [q.stage, q.difficulty, q.size].join(".");
+    const key = "aervoltis.scores.v" + q.season + "." + [q.stage, q.difficulty, q.size].join(".");
     let list = fallback.get(key) || [];
     if (!volatile) {
       let saved;
@@ -74,9 +78,9 @@ const boards = (() => {
     let timer;
     try {
       const result = await Promise.race([
-        leaf.run("ranking", q),
+        askServer("ranking", q),
         new Promise((_, reject) => {
-          timer = setTimeout(() => reject(Error("Timeout")), 9500);
+          timer = setTimeout(() => reject(Error("Timeout")), 16000);
         }),
       ]);
       if (!Array.isArray(result) || !result.every(valid)) throw Error("Invalid scoreboard");
@@ -177,7 +181,9 @@ const boards = (() => {
   function open() {
     const result = mode === "result" ? game : null;
     if (guest && conn) return;
-    const q = result ? category(result) : { stage, difficulty: level, size: 1 };
+    const q = result
+      ? category(result)
+      : { season: SEASON, stage, difficulty: stage === ENDLESS ? 1 : level, size: 1 };
     modal.innerHTML = `
       <div class="rankHeader">
         ${icon("trophy")}
@@ -185,6 +191,7 @@ const boards = (() => {
         <button type="button" class="square" id="rankReload">${icon("refresh")}</button>
         <button type="button" class="square" id="rankClose">${icon("close")}</button>
       </div>
+      <div id="rankSeason"></div>
       <div id="rankSize"></div>
       <div id="rankFilters"></div>
       <ol id="rankList" aria-live="polite"></ol>`;
@@ -236,16 +243,40 @@ const boards = (() => {
       values.forEach((s, i) => node.add(new Option(s, i, false, i === q[field])));
       node.onchange = () => {
         q[field] = Number(node.value);
+        filters();
         refresh();
       };
       $("rankFilters").append(node);
     }
-    select(
-      "stage",
-      stages.map((s, i) => pad(i + 1) + " · " + s[0]),
-      L("지역 선택"),
-    );
-    select("difficulty", difficulties, difficulties.join(" / "));
+    // The previous season knew neither remixes nor the endless front.
+    function filters() {
+      const old = q.season < SEASON;
+      if (old && q.stage === ENDLESS) q.stage = 0;
+      if (old && q.difficulty > 2) q.difficulty = 1;
+      if (q.stage === ENDLESS) q.difficulty = 1;
+      $("rankFilters").replaceChildren();
+      select(
+        "stage",
+        stages.slice(0, old ? 10 : 11).map((s, i) => (i === ENDLESS ? "∞" : pad(i + 1)) + " · " + L(s[0])),
+        L("지역 선택"),
+      );
+      if (q.stage !== ENDLESS) select("difficulty", old ? difficulties.slice(0, 3) : difficulties, difficulties.join(" / "));
+      for (const s of $("rankSeason").children) s.setAttribute("aria-pressed", String(+s.value === q.season));
+    }
+    for (const [n, name] of [
+      [SEASON, L("이번 시즌")],
+      [SEASON - 1, L("이전 시즌")],
+    ]) {
+      const s = make("button", name);
+      s.value = n;
+      s.onclick = () => {
+        q.season = n;
+        filters();
+        refresh();
+      };
+      $("rankSeason").append(s);
+    }
+    filters();
     modal.showModal();
     $("rankClose").focus({ preventScroll: true });
     refresh();

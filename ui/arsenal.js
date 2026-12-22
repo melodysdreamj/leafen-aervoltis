@@ -208,32 +208,6 @@ const auxEvo = [
   "추가 광선",
   "전방 연쇄탄",
 ];
-// Four main families × four auxiliary families. Each pair has a combat rule.
-const families = [
-  [0, 1, 2, 2, 3, 0, 1, 1, 3, 1, 2, 0, 0, 2, 3, 3],
-  [0, 0, 1, 2, 3, 1, 3, 0, 3, 0, 2, 2, 1, 0, 3, 1],
-];
-const links = [
-  ["연쇄 연소", "6번째 명중마다 화염 지대"],
-  ["열 차폐", "격추 지점 주변의 적탄 제거"],
-  ["열 충격", "냉각을 동반한 범위 폭발"],
-  ["신관 공명", "일곱 번째 명중에 추가 폭발"],
-  ["정밀 유폭", "중장갑 피해 30% 증가"],
-  ["편광막", "6번째 명중 지점에서 적탄 소거"],
-  ["빙정 관통", "타격 시 둔화, 둔화된 표적 피해 +35%"],
-  ["반사경", "6번째 명중마다 다른 적에게 광선"],
-  ["군집 폭격", "9번째 명중에 추적탄 3발"],
-  ["견인장", "격추 시 모든 아이템이 기체 쪽으로 이동"],
-  ["냉각 추적", "추적탄에 맞은 적이 느려집니다."],
-  ["표적 공유", "5번째 명중마다 강한 적에 추가 사격"],
-  ["플라스마", "6번째 명중마다 넓은 전격 폭발"],
-  ["축전지", "격추마다 궁극기 2% 추가 충전"],
-  ["초전도", "냉각된 적에 명중하면 주변 적에게 방전"],
-  ["번개 폭풍", "5번째 명중에 연쇄 번개"],
-];
-function pair(l) {
-  return families[0][l[0]] * 4 + families[1][l[1]];
-}
 function power(p) {
   return p.over ? 10 : p.m;
 }
@@ -241,48 +215,30 @@ function support(p) {
   return p.over ? 10 : p.b;
 }
 function charge(p, n) {
-  p.u = Math.min(100, p.u + n);
+  p.u = Math.min(100, p.u + n * p.st.ult);
 }
-function zap(g, p, e, d, col = "#9deaff", x = p.x, y = p.y, beam = false) {
+// An instant hit drawn as lightning or as a beam. src as in damage().
+function zap(g, p, e, d, col = "#9deaff", x = p.x, y = p.y, beam = false, src = 2) {
   if (!e || e.hp <= 0) return;
   fx(g, beam ? "beam" : "arc", x, y, col, beam ? 6 : 3, beam ? 8 : 10, e.x, e.y);
-  damage(g, e, d, p);
+  damage(g, e, d, p, src);
 }
-function fusion(g, p, e) {
-  if (power(p) < 4 || support(p) < 4) return;
-  let k = pair(p.l),
-    n = (p.hits = (p.hits || 0) + 1);
-  if (k === 0 && n % 6 === 0) bullet(g, p, e.x, e.y, 0, 0, 4, 23, { zone: 2, r: 42, life: 39 });
-  if ((k === 2 && n % 8 === 0) || (k === 3 && n % 7 === 0) || (k === 12 && n % 6 === 0)) {
-    fx(g, "ring", e.x, e.y, k === 2 ? "#86ffff" : "#ffad51", 91, 17);
-    for (let q of g.enemies)
-      if (near(e, q, 91 + q.r)) {
-        if (k === 2) q.ice = 140;
-        damage(g, q, 22, p);
-      }
-  }
-  if (k === 5 && n % 6 === 0) clearBullets(g, e, 74);
-  if (k === 6 || k === 10) e.ice = Math.max(e.ice, 40);
-  if (k === 8 && n % 9 === 0)
-    for (let i = -1; i <= 1; i++)
-      bullet(g, p, p.x, p.y, i * 0.7, 9, 18, 2, { hom: 1, rocket: 1 });
-  if ((k === 7 && n % 6 === 0) || (k === 11 && n % 5 === 0))
-    zap(g, p, target(g, e, k === 11, k === 7 ? e.i : 0), 28, "#62faff", e.x, e.y, true);
-  if ((k === 14 && e.ice && n % 2 === 0) || (k === 15 && n % 5 === 0)) {
-    for (let q of g.enemies) if (near(e, q, 204)) zap(g, p, q, 16, "#97ecff", e.x, e.y);
-  }
-}
-function clearBullets(g, e, r) {
-  for (let b of g.bad) if (near(e, b, r)) b.dead = 1;
-  fx(g, "ring", e.x, e.y, "#62faff", r, 15);
-}
-function evolved(g, p, f, k, n) {
+function clearBullets(g, e, r, ring = true) {
+  let n = 0;
+  for (let b of g.bad)
+    if (!b.dead && near(e, b, r)) {
+      b.dead = 1;
+      n++;
+    }
+  if (ring) fx(g, "ring", e.x, e.y, "#62faff", r, 15);
+  return n;
+}function evolved(g, p, f, k, n) {
   if (k === 0 && n % 3 === 0) for (let a of [-0.14, 0, 0.14]) f(a, 16, 10, { pierce: 1 });
   if (k === 1) f(0, 18, 22, { pierce: 1, armor: true, r: 8 });
   if (k === 2) f(0, 10, 21, { rocket: 1, hom: 1, split: 5 });
   if (k === 3) for (let i of [-1, 1]) f(0, 12, 10, { wave: i, phase: 1.5, pierce: 1 }, i * 41);
   if (k === 4 || k === 8 || k === 14)
-    zap(g, p, target(g, p, true), k === 8 ? 10 : 32, guns[k][1], p.x + 23, p.y, k === 8);
+    zap(g, p, target(g, p, true), k === 8 ? 10 : 32, guns[k][1], p.x + 23, p.y, k === 8, 0);
   if (k === 5) for (let i of [-1, 1]) f(i * 0.17, 8, 18, { boom: 60, rocket: 1 });
   if (k === 6 || k === 7)
     for (let i of [-1, 1])
@@ -297,36 +253,37 @@ function advanced(g, p, k, m, A, B, f, n) {
     y = p.y - 23;
   if (k === 8) {
     const e = target(g, p);
-    if (e) fusion(g, p, e);
-    zap(g, p, e, (B ? 24 : 15) * (1 + m * 0.1), "#d590ff", x, y, true);
-    if (A) zap(g, p, target(g, p, false, e?.i), 8 + m, "#92f6ff", x + 16, y, true);
+    if (e) struck(g, p, e, p);
+    zap(g, p, e, (B ? 22 : 14) * (1 + m * 0.1), "#d590ff", x, y, true, 0);
+    if (A) zap(g, p, target(g, p, false, e?.i), 8 + m, "#92f6ff", x + 16, y, true, 0);
   }
   if (k === 9)
     for (let i of [-1, 1])
-      f(i * 0.086, 8, 23, { spin: 1, pierce: 1, back: B, r: A ? 24 : 14 }, i * 12);
+      f(i * 0.086, 8, 21, { spin: 1, pierce: 1, back: B, r: A ? 24 : 14 }, i * 12);
   if (k === 10)
     for (let i of [-1, 1])
-      f(i * 0.67, 8, 23, { rocket: 1, hom: 2, ice: B ? 120 : 0, boom: A ? 95 : 0 });
+      f(i * 0.67, 8, 16, { rocket: 1, hom: 2, ice: B ? 120 : 0, boom: A ? 95 : 0 });
   if (k === 11)
     for (let i of [-1, 0, 1])
       f(i * 0.21 + sin(n * 0.7) * 0.15, 9, 5.6, {
-        life: B ? 55 : 34,
+        life: B ? 64 : 44,
         r: 9,
         flame: 1,
         trail: A && i === 0 ? 1 : 0,
       });
   if (k === 12) f(0, 12, A ? 114 : 60, { r: 13, boom: 65, split: B ? 7 : 0, burn: m === 10 });
-  if (k === 13) f(0, 9, 25, { split: m === 10 ? 14 : 7, shard: A ? 1 : B ? 2 : 0, delay: 15 });
+  if (k === 13) f(0, 9, 21, { split: m === 10 ? 14 : 7, shard: A ? 1 : B ? 2 : 0, delay: 15 });
   if (k === 14) {
     let e = target(g, p, B),
       last = e;
     if (e) {
-      fusion(g, p, e);
-      zap(g, p, e, (B ? 47 : 31) * (1 + 0.13 * m));
+      struck(g, p, e, p);
+      zap(g, p, e, (B ? 47 : 31) * (1 + 0.13 * m), undefined, p.x, p.y, false, 0);
       let left = A ? 4 : 2;
       for (let q of g.enemies)
         if (q !== e && q.y > 0 && near(q, last, 185) && left-- > 0) {
-          zap(g, p, q, 15 + m, "#e0ffff", last.x, last.y);
+          zap(g, p, q, 15 + m, "#e0ffff", last.x, last.y, false, 0);
+          if (p.l[0] === 14) resonate(g, p, q, 5);
           last = q;
         }
     }
@@ -343,9 +300,9 @@ function extras(g, p, h, l, C, D, sub, j, dx, dy) {
       sub(j * a, 7, 23, { hom: 2, boom: l === 10 ? 73 : 0, armor: D });
   if (h === 10)
     for (let a of l === 10 ? [0, 0.096] : [0])
-      sub(j * a, 7, 32, { pierce: 1, boom: C ? 67 : 0, armor: D, r: 7 });
+      sub(j * a, 7, 42, { pierce: 1, boom: C ? 67 : 0, armor: D, r: 7 });
   if (h === 11)
-    sub(-j * 0.51, 10, 17, {
+    sub(-j * 0.51, 10, 22, {
       wave: j,
       phase: PI,
       bounce: C ? 1 : 0,
@@ -353,19 +310,19 @@ function extras(g, p, h, l, C, D, sub, j, dx, dy) {
       chain: l === 10 ? 2 : 0,
     });
   if (h === 12)
-    sub(j * 0.19, 6, 3, { zone: 1, r: (C ? 36 : 24) + (l === 10 ? 15 : 0), life: 72, absorb: D });
+    sub(j * 0.19, 6, 3, { zone: 1, r: (C ? 34 : 22) + (l === 10 ? 13 : 0), life: 64, absorb: D });
   if (h === 13)
-    sub(j * 0.2, 9, 19, { wave: j, phase: PI, boom: C ? 96 : 44, burn: D, pierce: l === 10 });
+    sub(j * 0.2, 9, 22, { wave: j, phase: PI, boom: C ? 96 : 44, burn: D, pierce: l === 10 });
   if (h === 14 && j === 1) {
     let targets = g.enemies
-      .filter((e) => e.y >= 44 && e.hp > 0)
+      .filter((e) => e.y >= 44 && e.hp > 0 && !hidden(e))
       .sort((a, b) => (D ? b.hp - a.hp : b.y - a.y));
     for (let i = 0; i < (C ? 4 : 2) + (l === 10 ? 1 : 0) && i < targets.length; i++)
-      zap(g, p, targets[i], (D ? 33 : 22) * (1 + l * 0.15), "#84ffb6", dx, dy, true);
+      zap(g, p, targets[i], (D ? 36 : 25) * (1 + l * 0.15), "#84ffb6", dx, dy, true, 1);
   }
   if (h === 15 && j === 1) {
     let n = C ? 18 : 12;
-    for (let i = 0; i < n; i++) sub((2 * PI * i) / n, 8, 10, { hom: D ? 2 : 0 });
+    for (let i = 0; i < n; i++) sub((2 * PI * i) / n, 8, 16, { hom: D ? 2 : 0 });
     if (l === 10) sub(0, 12, 21, { chain: 3 });
   }
 }

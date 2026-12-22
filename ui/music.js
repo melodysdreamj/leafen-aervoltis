@@ -154,6 +154,15 @@ function soundtrack(g, p) {
       }
     }
 }
+// Short signals: a choice of module, a fork in the route, a discovery.
+function chime(kind = 2) {
+  if (!audio) return;
+  const notes = [[12, 19], [7, 10], [12, 16, 19, 24]][kind];
+  notes.forEach((j, i) => {
+    const f = 261.6 * 2 ** (j / 12);
+    tone(f, 0.34, 0.05, "triangle", f, audio.currentTime + 0.075 * i, true);
+  });
+}
 function cadence(win) {
   if (!audio) return;
   (win ? [0, 4, 7, 12, 16, 19] : [7, 3, 0, -5, -12]).forEach((j, i) => {

@@ -4,54 +4,95 @@ A vertical arcade shooter for one to four pilots on [Leafen](https://github.com/
 
 ![Aervoltis title screen](screenshots/desktop-1.jpg)
 
-## Build a loadout
+## Fly the campaign
 
-Choose a fighter and try the firing range at levels 1, 4 and 10. Each of the 16 primary weapons and 16 secondary weapons has two specializations. Combine their families for one of 16 synergies, then pick one of eight ultimates.
+Ten stages open one after the other, and each brings an enemy or a hazard of its own. A flight takes two to four minutes, with waves, a mid-boss and a boss. Every stage has three medals: win it, do its feat, show some skill.
 
-- **First flight** — Try the second preset in the hangar. Its guided beam lets you focus on dodging.
-- **In combat** — The white dot is your hitbox. Collect P and S to power up the whole squad. At level 4 your chosen perk activates. Get both weapons there for the synergy. Each evolves again at level 10.
-- **Against bosses** — Take out the side modules to expose the core. Watch for new patterns at two-thirds and one-third health.
-- **In a squad** — Stay in the rescue circle for 1.5 seconds to revive a teammate. Trigger ultimates within four seconds of each other for a linked attack.
+- **Choose in flight** — Four to seven times a flight you pick one of three modules. There are 72 in eight families. Two, four or six of a family add a set effect, and 60 pairs of modules fuse into something new.
+- **Resonance** — Once both weapons reach level 4 they resonate. Each of the 256 pairs of a primary and a secondary weapon has its own effect.
+- **Unlock** — You begin with one fighter, three primary and three secondary weapons. The first win of a stage lets you choose one of three blueprints. The pilot rank rises with every flight, won or lost, and brings modules and more blueprints. Medals and feats open fighters, special weapons and paint. Anything can be tried in the practice range first, even while it is locked.
+- **Difficulty** — Rookie and Normal are open from the start. A Normal win opens Ace. Stage 10 opens a remix of every stage with one changed rule, and the endless front, which adds rules as it goes on.
+- **Collection** — Pairs, fusions, sets, modules and medals fill up as you find them, with a reward on the way.
 
-![Boss over the castle](screenshots/desktop-2.jpg)
+![Choosing a module](screenshots/desktop-2.jpg)
+
+## In combat
+
+The white dot is your hitbox. Collect P and S to power up the whole squad. Each weapon gains its specialization at level 4 and evolves at level 10. Take out a boss's side modules to expose the core, and watch for new patterns at two-thirds and one-third health.
+
+In a squad, stay in the rescue circle for 1.5 seconds to revive a teammate. Trigger ultimates within four seconds of each other for a linked attack.
+
+![Boss fight over the caldera](screenshots/desktop-3.jpg)
 
 ## Play
 
-Open `ui/index.html` locally for solo play. Use arrows, WASD or drag to move. Hold Shift for fine movement. Firing is automatic. Press X, Space or the lightning button for your ultimate. Escape pauses solo play and opens the co-op menu while the battle continues.
+Open `dist/Aervoltis.html` for solo play with full graphics. `ui/index.html` also runs from disk, with simpler graphics, because browsers do not let such a page use picture files in WebGL. Use arrows, WASD or drag to move. Hold Shift for fine movement. Firing is automatic. Press X, Space or the lightning button for your ultimate, and 1, 2 or 3 to take a module, or click or tap it. Escape pauses solo play and opens the co-op menu while the battle continues.
 
-For co-op, an administrator installs the signed `aervoltis-2.2.1.zip` release on a Leafen server. Choose Co-op and create a room. Server members can enter the eight-character room code. To invite up to three guests, enable guest links for this app and share the link from the lobby. Guests need to be able to reach the server. Links expire in two hours.
+For co-op, an administrator installs the signed `aervoltis-3.0.0.zip` release on a Leafen server, version 0.10.1 or later. Choose Co-op and create a room. Server members can enter the eight-character room code. To invite up to three guests, enable guest links for this app and share the link from the lobby. Guests need to be able to reach the server. Links expire in two hours.
 
-The host simulates combat and needs to keep the game open. A pilot who joins mid-flight can play the next mission. Equipment choices last for the current session.
+The host simulates combat and needs to keep the game open. A pilot who joins mid-flight can play the next mission. Everyone brings their own unlocked weapons and modules and chooses their own module during a short countdown.
 
-Use the globe on the title screen to search 58 languages by local or English name. Leafen starts with the interface language when supported and otherwise uses English. The standalone game starts in Korean. This release uses machine-assisted translations, including equipment notes and mission briefings. Some arcade labels and callsigns remain in English. Corrections from native speakers are welcome.
+A room runs on the server for a limited time. It starts afresh by itself in the lobby, on the results page or, on the endless front, during a choice. If that happens in the middle of a flight, the game waits for a few seconds and goes on with everyone in the same seat.
+
+Use the globe on the title screen to search 58 languages by local or English name. Leafen starts with the interface language when supported and otherwise uses English. The standalone game starts in Korean. The translations are machine-assisted, including equipment notes and mission briefings. Some arcade labels and callsigns remain in English. Corrections from native speakers are welcome.
+
+## Progress
+
+- **Leafen** keeps the career of each member in the app database of the server, tied to their account. It follows them to every device. Two devices that flew at the same time are joined, so nothing is lost. The record holds experience, flights and wins, medals, the best endless result, unlocked equipment, how often each weapon was flown, discoveries, play statistics, the chosen loadout, a few settings (language, sound, assistance, last mission) and a save counter.
+- **Standalone** keeps it in browser storage. Clearing browser data removes it.
+- **Guests** keep it for one visit.
+
+A career that cannot be read any more is put aside, not deleted.
 
 ## Leaderboards
 
-Open the trophy on the title screen or the results screen. Pick the stage, difficulty and starting party size. The top ten show the fighter, primary weapon, support weapon and mission outcome. Equal scores share a rank.
+Open the trophy on the title screen or the results screen. Pick the stage, difficulty and starting party size, or the endless front. The top ten show the fighter, primary weapon, support weapon and mission outcome. Equal scores share a rank.
 
+- **Seasons** — The campaign with modules and unlocks is season two. Scores from the earlier rules stay as season one and can still be read.
 - **Leafen** keeps one best score per member per category in this installation. A squad entry belongs to the flight leader, even if a teammate disconnects. Guests see the leader’s best rank and score at the end of the flight. Only members can browse the server boards.
 - **Standalone** keeps ten solo flights per category in browser storage. If storage is unavailable, records last until the tab closes or reloads. Clearing browser data or moving the HTML file may remove access to them.
 - **Privacy** — The app database associates a member ID with a random game callsign. Other players see the callsign and flight details. Names, guest links and account IDs stay off the leaderboard.
-- **Scoring** — Victories and defeats with a positive score count. Leaving early and hangar practice do not count. The server checks the category, equipment and score range. The flight leader’s browser simulates combat, so treat scores as friendly competition.
+- **Scoring** — Victories and defeats with a positive score count. Leaving early and hangar practice do not count. The server checks the category, the score range and that the leader has opened the stage and the equipment. The flight leader’s browser simulates combat, so treat scores as friendly competition.
 
 ## Translation files
 
-Edit the matching file in `ui/locales/` and run `node tools/locales.cjs` to rebuild the offline message bundle. Run `node tools/locales.cjs --check` to verify all 58 sets of 473 messages. Add `--standalone` to the build command to write `dist/Aervoltis.html`.
+Edit the matching file in `locales/` and run `node tools/locales.cjs` to rebuild the scripts in `ui/words/`. The game loads one language at a time. Run `node tools/locales.cjs --check` to verify all 58 sets of 855 messages.
 
-![Four-player co-op](screenshots/desktop-4.jpg)
+## Graphics
+
+The field is drawn with WebGL2. `ui/stagecraft.js` renders it from the game state, with its shaders in `ui/shaders.js`. Resolution adapts to hold 60 frames per second. Without WebGL2, on very slow devices or after a lost graphics context, `ui/paint.js` draws the field on a plain canvas instead. The reduced motion setting turns off screen shake, distortion and full-screen flashes. `ui/marquee.js` adds moving light to the title picture.
+
+The pictures are WebP files in `ui/art/` and load when they are needed. `tools/prepare-art.cjs` cuts new source pictures into panels, sprites and icons and needs the `sharp` package. The sources of the newer pictures are in `art/source/`, with their prompts in `art/prompts.txt`. Run `node tools/pack-art.cjs` after changing positions in `art/*.json` to rebuild `ui/artwork.js`.
+
+Run `node tools/standalone.cjs` to write `dist/Aervoltis.html`, one file with every picture and language in it.
+
+![A linked attack in four-player co-op](screenshots/desktop-6.jpg)
+
+## Tests
+
+These need Node 24. `check-worker.cjs` also needs Go.
+
+| Command | What it proves |
+| --- | --- |
+| `node tools/check-rules.cjs` | Everything can be unlocked in any order, careers join and survive, old scores stay, squadron frames are safe |
+| `node tools/check-combos.cjs` | Every module, fusion, set and weapon pair fires and changes the fight |
+| `node tools/check-worker.cjs <go>` | The server opens exactly what the game opens |
+| `node tools/balance.cjs stages 40` | How often three kinds of simulated pilots win each stage |
+| `node tools/balance.cjs pairs 8 average` | How often each pair of weapons wins a stage with the same modules |
+| `node tools/balance.cjs careers average` | How long a whole career takes and how far apart the unlocks are |
 
 ## Build from source
 
-Use the Leafen 0.10.1 CLI and Go 1.27.5. From this repository's root, with Go on the path, run
+Use the Leafen 0.10.2 CLI and Go 1.27.5. From this repository's root, with Go on the path, run
 
 ```sh
-leafen app build . -o ../aervoltis-2.2.1.zip
+leafen app build . -o ../aervoltis-3.0.0.zip
 ```
 
 The build compiles `worker/` to WebAssembly. The browser loads the JavaScript, CSS and art directly from `ui/`. No asset server or JavaScript build step is needed. Release signing is separate. A local build does not carry the publisher's signature.
 
 ## Permissions and licensing
 
-Fullscreen is used by the display button. Clipboard write copies an invitation after a user action. The worker relays room input and game state through Leafen and saves scores in the app’s own database. There are no ad or analytics services.
+Fullscreen is used by the display button. Clipboard write copies an invitation after a user action. The worker relays room input and game state through Leafen and saves careers and scores in the app’s own database. There are no ad or analytics services.
 
 [MIT](LICENSE) applies to the project's original contributions. See [NOTICE](NOTICE) for the art provenance and the Leafen SDK and Go licenses. Please report bugs in this repository's Issues without posting private room links.

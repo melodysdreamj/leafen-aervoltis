@@ -2,8 +2,9 @@ Aervoltis
 
 The project licenses its original contributions, including the game code,
 artwork and documentation, under the MIT License to the extent the
-contributors hold rights in them. The five PNG art sheets were created
-for this project using OpenAI image generation. Screenshots show gameplay.
+contributors hold rights in them. The pictures in ui/art/ and art/source/
+were created for this project using OpenAI image generation.
+art/prompts.txt lists their prompts. Screenshots show gameplay.
 Music and effects are synthesized at runtime with the Web Audio API.
 
 Third-party components

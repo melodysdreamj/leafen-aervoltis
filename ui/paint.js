@@ -1,35 +1,8 @@
-const frontier = $("frontier"),
-  fleet = $("armada");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const hullNames = ["ship", "boss", "module", "site"];
 function craft(c, i, x, y, w, a = 0) {
-  if (!fleet.naturalWidth) return;
-  const row = floor(i / 4),
-    col = i % 4,
-    sw = fleet.naturalWidth / 1254,
-    sh = fleet.naturalHeight / 1254;
-  let sx = [0, 319, 627, 940][col],
-    sy = [0, 288, 591, 924][row],
-    h = [280, 294, 327, 315][row];
-  if (i === 5) h = 332;
-  if (i === 6) sx = 627;
-  if (i === 7) sy = 293;
-  if (i === 8) sy = 586;
-  if (i === 13) sy = 920;
-  c.save();
-  c.translate(x, y);
-  c.rotate(a);
-  c.drawImage(
-    fleet,
-    sx * sw,
-    sy * sh,
-    310 * sw,
-    h * sh,
-    -w / 2,
-    (-w * h) / 620,
-    w,
-    (w * h) / 310,
-  );
-  c.restore();
+  const group = i < 4 ? 0 : i < 9 ? 1 : i < 12 ? 2 : 3;
+  gallery.hull(c, hullNames[group] + (i - [0, -1, 9, 12][group]), x, y, w, a);
 }
 function glow(c, x, y, r, col) {
   const grad = c.createRadialGradient(x, y, 0, x, y, r);
@@ -82,6 +55,7 @@ function paintEnemy(c, g, e) {
   let w = boss ? 198 : e.r * (part ? 2.72 : ground ? 2.33 : 2.9);
   let art = () => {
     if (ground || part) craft(c, part ? e.module : 12 + [0, 1, 2, 3][e.k - 5], x, y, w);
+    else if (e.k >= 10) gallery.hull(c, e.k === 10 ? "mid" + g.map : "wing" + (e.k === 19 ? 5 : e.k - 11), x, y, w);
     else sprite(c, boss ? 8 + g.map : 4 + e.k, x, y, w, e.v * -0.1);
   };
   if (boss) {
@@ -98,16 +72,23 @@ function paintEnemy(c, g, e) {
       }
     }
   }
+  c.globalAlpha = boss ? 1 : 1 - 0.88 * (e.cloak || 0);
   dot(c, x + 6, y + 12, e.r, "#01061c66");
+  if (e.elite) dot(c, x, y, e.r * 1.5 + 2 * sin(t * 0.1), eliteInks[e.elite], 2.6);
+  if (e.barrier > 0 || e.veil) dot(c, x, y, e.r * 1.35, "#6aa5ffcc", 2.4);
+  if (e.k === 18) dot(c, x, y, 175, "#3cffd018");
+  if (e.k === 11 && e.dash && e.fuse < 38)
+    line(c, x, y, x + sin(e.aim) * 420, y + cos(e.aim) * 420, "#ff3c3c88", 3);
+  if (e.burn > 0) glow(c, x, y, e.r * 1.3, "#ff7a28");
   if (e.ice) dot(c, x, y, e.r * 1.1, "#8aefff99", 3);
   art();
   if (e.hit > 2) {
     c.globalCompositeOperation = "lighter";
-    c.globalAlpha = 0.56;
+    c.globalAlpha *= 0.56;
     art();
-    c.globalAlpha = 1;
     c.globalCompositeOperation = "source-over";
   }
+  c.globalAlpha = 1;
   if (boss) {
     if (e.guard || g.enemies.some((q) => q.k === 9 && q.hp > 0)) {
       dot(c, x, y, 79, "#6cadee25");
@@ -117,7 +98,7 @@ function paintEnemy(c, g, e) {
     glow(c, x, y, 30 + 7 * sin(t * 0.19), col);
     dot(c, x, y, 11, col);
     dot(c, x, y, 6, "#fff8e4");
-  } else if (e.k > 1) {
+  } else if (e.k > 1 && !(e.cloak > 0.4)) {
     const b = part ? 26 : 20;
     rect(c, x - b - 1, y - w * 0.45 - 1, b * 2 + 2, 6, "#02112c");
     rect(c, x - b, y - w * 0.45, (b * 2 * e.hp) / e.max, 4, part ? "#fb5097" : "#ff9d3b");
@@ -142,6 +123,7 @@ function pilotArt(c, g, p, me, range) {
     txt(c, `+ ${L("구조")}`, x, y + 5, 15, "#b2ffcc", "center");
     return;
   }
+  if (p.l[6]) glow(c, x, y + 4, 40, paints[p.l[6]][1]);
   if (p.reflect) dot(c, x, y, 62, "#ffdf58", 3);
   if (p.eclipse) ordnance.eclipse(c, t);
   if (p.lance) ordnance.lance(c, x, y, t);
@@ -162,6 +144,14 @@ function pilotArt(c, g, p, me, range) {
   craft(c, p.l[5], x, y, 61, p.bank || 0);
   c.globalAlpha = 1;
   satellites(g, p, (b) => ordnance.drone(c, b.x, b.y, b.r, t));
+  for (let i = 0; i < (p.guard || 0); i++) dot(c, x, y, 38 + i * 8, "#6aa5ffd0", 2.4);
+  if (p.has?.size)
+    escorts(g, p, (q) => {
+      if (q.sun) {
+        glow(c, q.x, q.y, 26, "#ff9a3c");
+        dot(c, q.x, q.y, 9, "#fff0b0");
+      } else craft(c, 0, q.x, q.y, 24);
+    });
   if (!range) {
     dot(c, x, y, 5, "#02122d");
     dot(c, x, y, 3.5, "white");
@@ -179,49 +169,19 @@ function pilotArt(c, g, p, me, range) {
   }
 }
 const canvas = $("game"),
-  ctx = canvas.getContext("2d"),
-  maps = $("maps"),
-  jets = $("jets");
+  ctx = canvas.getContext("2d");
 function sprite(c, i, x, y, w, bank = 0) {
-  if (i >= 13) return craft(c, i - 9, x, y, w, bank);
-  if (!jets.naturalWidth) return;
-  let row = floor(i / 4),
-    sx = [4, 366, 726, 1087][i % 4],
-    sy = [6, 356, 647][row],
-    sw = 355,
-    sh = [326, 282, 412][row];
-  c.save();
-  c.translate(x, y);
-  c.rotate(bank);
-  if (i === 12) {
-    c.filter = "hue-rotate(127deg) saturate(2)";
-    sy = 647;
-    sx = 4;
-    sh = 412;
-  }
-  c.drawImage(jets, sx, sy, sw, sh, -w / 2, (-w * sh) / sw / 2, w, (w * sh) / sw);
-  c.restore();
+  if (i >= 13) craft(c, i - 9, x, y, w, bank);
+  else gallery.hull(c, i < 8 ? "foe" + (i - 4) : "boss" + (i - 8), x, y, w, bank);
 }
 function mapTile(c, i, t, w = 480, h = 720) {
-  const terrain = i >= 5 ? frontier : maps;
-  i %= 5;
-  if (!terrain.naturalWidth) return;
-  const sx = [1, 309, 616, 925, 1231][i],
-    H = round((1024 * w) / 302),
-    dy = floor(t * 1.74) % H;
-  c.save();
-  c.imageSmoothingEnabled = false;
-  for (let y = dy - H, j = floor((t * 1.74) / H); y < h; y += H, j++) {
-    c.save();
-    c.translate(0, y);
-    if (j % 2) {
-      c.translate(0, H);
-      c.scale(1, -1);
-    }
-    c.drawImage(terrain, sx, 0, 302, 1024, 0, 0, w, H + 1);
-    c.restore();
+  const sheet = gallery.strip(i, w < 480 ? 480 : 768);
+  if (sheet) {
+    const H = round((sheet.height * w) / sheet.width);
+    for (let y = (floor(t * 1.74) % H) - H; y < h; y += H) c.drawImage(sheet, 0, y, w, H + 1);
+    return;
   }
-  c.restore();
+  rect(c, 0, 0, w, h, "#0d2b46");
 }
 function rect(c, x, y, w, h, color) {
   c.fillStyle = color;
@@ -284,10 +244,8 @@ function drawWorld(c, g, me, range = false) {
   for (const b of g.bad) ordnance.hazard(c, b);
   for (const z of g.lasers || []) ordnance.laser(c, z, t);
 }
-function paint(g, me) {
-  const c = ctx,
-    p = g.players.find((p) => p.s === me) || g.players[0];
-  if (!p) return;
+// Plain canvas version of the field, used without WebGL2 or after a lost context.
+function paintClassic(c, g, me) {
   c.setTransform(2, 0, 0, 2, 0, 0);
   rect(c, 0, 0, 480, 720, "#041731");
   c.save();
@@ -313,21 +271,115 @@ function paint(g, me) {
   rect(c, 0, 0, 480, 720, g.map >= 5 ? "#03133183" : "#03133374");
   drawWorld(c, g, me);
   c.restore();
-  let sh = c.createLinearGradient(0, 0, 0, 73);
-  sh.addColorStop(0, "#00122efc");
-  sh.addColorStop(1, "#00122e00");
-  rect(c, 0, 0, 480, 74, sh);
+}
+// Lettering and gauges that belong to actors. They stay sharp on the HUD canvas.
+function callouts(c, g, me, range = false) {
+  for (const e of g.enemies) {
+    if (e.hp <= 0 || e.k === 4 || e.cloak > 0.4) continue;
+    if (e.mark > 0) reticle(c, e);
+    if (e.elite && !range) txt(c, L(eliteNames[e.elite]), e.x, e.y - e.r * 1.4 - 9, 11, eliteInks[e.elite], "center");
+    if ((e.k < 2 && !e.elite) || e.k === 11 || e.k === 19 || e.k === 10) continue;
+    const part = e.k === 9,
+      w = e.r * (part ? 2.72 : e.k >= 5 ? 2.33 : 2.9),
+      b = part ? 26 : 20,
+      y = e.y - w * 0.45 - 2;
+    rect(c, e.x - b - 1, y - 1, b * 2 + 2, 5, "#020a1bd9");
+    rect(c, e.x - b, y, b * 2 * clamp(e.hp / e.max, 0, 1), 3, part ? "#ff5a9d" : "#ffab45");
+    rect(c, e.x - b, y, b * 2 * clamp(e.hp / e.max, 0, 1), 1, "#ffffff8c");
+  }
+  for (const f of g.fx) if (f.k === "take") effects(c, f, g.t);
+  for (const z of g.lasers || [])
+    if (z.a >= 0 && z.a <= 55 && z.w === undefined && !(z.y > 0)) {
+      const s = 1 + 0.12 * sin(z.a * 0.5);
+      c.save();
+      c.translate(z.x, 494);
+      c.scale(s, s);
+      plate(c, [0, -17, 15, 10, -15, 10], "#ff2a48", "#2a0511");
+      txt(c, "!", 0, 7, 19, "#fff", "center");
+      c.restore();
+    }
+  if (range) return;
+  for (const p of g.players) {
+    if (!p.hp) txt(c, `+ ${L("구조")}`, p.x, p.y + 5, 15, "#b2ffcc", "center");
+    else if (g.players.length > 1 || g.t < 135)
+      txt(
+        c,
+        p.s === me ? "▼ " + L("나") : p.s + 1 + "P",
+        p.x,
+        p.y - 39,
+        12,
+        p.s === me ? "#fff" : colors[p.s],
+        "center",
+      );
+  }
+}
+// The corners of a lock on a marked machine.
+function reticle(c, e) {
+  const r = e.r * 1.25 + 5;
+  c.strokeStyle = "#ff4a3c";
+  c.lineWidth = 2;
+  c.beginPath();
+  for (const i of [-1, 1])
+    for (const j of [-1, 1]) {
+      c.moveTo(e.x + i * r, e.y + j * (r - 8));
+      c.lineTo(e.x + i * r, e.y + j * r);
+      c.lineTo(e.x + i * (r - 8), e.y + j * r);
+    }
+  c.stroke();
+}
+function plate(c, pts, fill, edge) {
+  c.beginPath();
+  c.moveTo(pts[0], pts[1]);
+  for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]);
+  c.closePath();
+  c.lineJoin = "round";
+  c.lineWidth = 4;
+  c.strokeStyle = edge;
+  c.stroke();
+  c.fillStyle = fill;
+  c.fill();
+}
+// A bar with slanted ends.
+function slant(c, x, y, w, h, fill, k = 5) {
+  if (w <= 0) return;
+  c.beginPath();
+  c.moveTo(x + k, y);
+  c.lineTo(x + w + k, y);
+  c.lineTo(x + w, y + h);
+  c.lineTo(x, y + h);
+  c.closePath();
+  c.fillStyle = fill;
+  c.fill();
+}
+const bossGauge = { i: 0, shown: 1, wait: 0 };
+function flightDeck(c, g, p) {
+  // Kept short and light: new arrivals must be visible under it.
+  let sh = c.createLinearGradient(0, 0, 0, 56);
+  sh.addColorStop(0, "#010a1cc4");
+  sh.addColorStop(0.5, "#010a1c70");
+  sh.addColorStop(1, "#010a1c00");
+  rect(c, 0, 0, 480, 56, sh);
   txt(c, pad(g.map + 1) + "   " + stages[g.map][0], 13, 24, 15, "#c8f6ff");
   txt(c, g.score.toString().padStart(8, "0"), 240, 26, 22, "#fff", "center");
   if (g.combo > 1) txt(c, g.combo + " HIT", 419, 25, 15, "#ffda45", "right");
-  let boss = g.enemies.find((e) => e.k === 4 && e.hp > 0);
+  let boss = g.enemies.find((e) => (e.k === 4 || e.k === 10) && e.hp > 0);
   if (boss) {
-    rect(c, 15, 40, 450, 7, "#280e30");
-    rect(c, 15, 40, (450 * boss.hp) / boss.max, 7, "#ff4242");
-    for (let j of [1, 2]) rect(c, 15 + j * 150, 40, 3, 7, "#151523");
+    const v = boss.hp / boss.max;
+    if (bossGauge.i !== boss.i) Object.assign(bossGauge, { i: boss.i, shown: 1 });
+    bossGauge.shown = Math.max(v, bossGauge.shown - Math.max(0.0012, (bossGauge.shown - v) * 0.05));
+    slant(c, 11, 38, 452, 11, "#02081ad9");
+    slant(c, 14, 40, 444, 7, "#35102b", 3);
+    slant(c, 14, 40, 444 * bossGauge.shown, 7, "#ffe9c4", 3);
+    const heat = c.createLinearGradient(14, 0, 458, 0);
+    heat.addColorStop(0, "#ff2f6b");
+    heat.addColorStop(0.55, "#ff5136");
+    heat.addColorStop(1, "#ffb03b");
+    slant(c, 14, 40, 444 * v, 7, heat, 3);
+    slant(c, 15, 40, 444 * v - 1, 2, "#ffffff70", 1);
+    if (boss.k === 4) for (let j of [0.33, 0.67]) rect(c, 15 + 444 * j, 38, 2.5, 11, "#050b1f");
     txt(
       c,
-      stages[g.map][1] + "   /   " + L("단계") + " " + boss.phase,
+      boss.k === 10 ? L("중간 보스") : stages[g.map][1] + "   /   " + L("단계") + " " + boss.phase,
       240,
       65,
       14,
@@ -335,19 +387,49 @@ function paint(g, me) {
       "center",
     );
   }
-  rect(c, 0, 692, 480, 28, "#04132def");
-  for (let i = 0; i < p.max; i++)
-    rect(c, 10 + i * (97 / p.max), 701, 97 / p.max - 2, 10, i < p.hp ? "#ff6759" : "#49546b");
+  rect(c, 0, 690, 480, 30, "#020b1fe6");
+  const rim = c.createLinearGradient(0, 0, 480, 0);
+  rim.addColorStop(0, "#5fd8ff");
+  rim.addColorStop(0.45, "#5fd8ff30");
+  rim.addColorStop(1, "#ffce2360");
+  rect(c, 0, 690, 480, 1, rim);
+  const cell = 97 / p.max,
+    low = p.hp === 1 && g.t % 40 < 20;
+  for (let i = 0; i < p.max; i++) {
+    const on = i < p.hp;
+    slant(c, 9 + i * cell, 700, cell - 2.4, 11, on ? (low ? "#fff" : "#ff5a4e") : "#26334f", 3);
+    if (on) slant(c, 10 + i * cell, 700, cell - 3.4, 4, "#ffffff66", 1);
+  }
   txt(c, "P " + p.m + "    S " + p.b, 119, 711, 14, "#87eaff");
-  rect(c, 209, 702, 117, 8, "#445375");
-  rect(c, 209, 702, p.u * 1.17, 8, "#ffce23");
-  txt(c, p.u >= 100 ? L("출격 준비") : floor(p.u) + "%", 335, 712, 14, "#ffdb31");
+  slant(c, 207, 700, 119, 11, "#26334f", 4);
+  const ripe = p.u >= 100,
+    gold = c.createLinearGradient(207, 0, 326, 0);
+  gold.addColorStop(0, "#ff9d1c");
+  gold.addColorStop(1, "#ffe45c");
+  slant(c, 207, 700, p.u * 1.19, 11, gold, 4);
+  slant(c, 208, 700, p.u * 1.19 - 1, 4, "#ffffff73", 1);
+  if (ripe && !reduceMotion) {
+    const x = (g.t * 2.4) % 170;
+    c.save();
+    c.beginPath();
+    c.rect(209, 700, 119, 11);
+    c.clip();
+    slant(c, 180 + x, 700, 13, 11, "#ffffffb0", 6);
+    c.restore();
+  }
+  for (let i = 1; i < 4; i++) rect(c, 209 + i * 29.75, 700, 1, 11, "#04102a80");
+  txt(c, ripe ? L("출격 준비") : floor(p.u) + "%", 335, 712, 14, "#ffdb31");
   if (g.chorus) {
     let col = g.unison === 4 ? "#ffe055" : "#75ffef";
     c.save();
     c.translate(240, 272);
     c.transform(1, 0, -0.19, 1, 0, 0);
-    rect(c, -172, -25, 344, 48, "#04142ddc");
+    const plate = c.createLinearGradient(-210, 0, 210, 0);
+    plate.addColorStop(0, "#04142d00");
+    plate.addColorStop(0.2, "#04142dde");
+    plate.addColorStop(0.8, "#04142dde");
+    plate.addColorStop(1, "#04142d00");
+    rect(c, -210, -25, 420, 48, plate);
     rect(c, -172, -25, 344, 2, col);
     rect(c, -172, 22, 344, 2, col);
     for (let i of [-1, 1])
@@ -392,18 +474,64 @@ function paint(g, me) {
         : g.warning
           ? "⚠ " + L("경고")
           : L("전장") + "  " + pad(g.map + 1);
-    rect(c, 0, 288, 480, 99, "#06132dc9");
-    txt(c, top, 240, 333, 31, g.warning ? "#ff735d" : "#ffdc38", "center");
-    txt(
-      c,
-      g.win ? L("작전 성공") : !p.hp ? L("편대원 관전 중") : stages[g.map][g.warning ? 1 : 0],
-      240,
-      365,
-      18,
-      "white",
-      "center",
-    );
+    // The plate opens like a shutter, a hazard band runs along a warning.
+    const age = g.win ? 95 - (g.win - g.t) : g.warning ? g.legAt || 20 : g.t,
+      open = reduceMotion ? 1 : clamp(age / 11, 0, 1),
+      h = 50 * open,
+      tint = g.warning ? "#ff4a44" : "#5fd8ff",
+      plate = c.createLinearGradient(0, 0, 480, 0);
+    plate.addColorStop(0, "#030d22d9");
+    plate.addColorStop(0.5, g.warning ? "#26071af0" : "#06193af0");
+    plate.addColorStop(1, "#030d22d9");
+    rect(c, 0, 337 - h, 480, h * 2, plate);
+    c.save();
+    c.beginPath();
+    c.rect(0, 337 - h, 480, 5);
+    c.rect(0, 332 + h, 480, 5);
+    c.clip();
+    if (g.warning)
+      for (let x = -30 + ((g.t * 0.8) % 24); x < 510; x += 24) {
+        slant(c, x, 337 - h, 12, 5, tint, 6);
+        slant(c, x, 332 + h, 12, 5, tint, 6);
+      }
+    else {
+      rect(c, 0, 337 - h, 480, 1.5, tint);
+      rect(c, 0, 335.5 + h, 480, 1.5, tint);
+    }
+    c.restore();
+    if (open === 1) {
+      txt(c, top, 240, 333, 31, g.warning ? "#ff735d" : "#ffdc38", "center");
+      txt(
+        c,
+        g.win ? L("작전 성공") : !p.hp ? L("편대원 관전 중") : stages[g.map][g.warning ? 1 : 0],
+        240,
+        365,
+        18,
+        "white",
+        "center",
+      );
+    }
   }
+}
+function paint(g, me) {
+  const c = ctx,
+    p = g.players.find((p) => p.s === me) || g.players[0];
+  if (!p) return;
+  const rich = stagecraft.frame(g, me),
+    w = rich
+      ? clamp(round(canvas.clientWidth * Math.min(devicePixelRatio || 1, 3)), 480, 1440)
+      : 960;
+  if (canvas.width !== w) {
+    canvas.width = w;
+    canvas.height = w * 1.5;
+  }
+  if (rich) {
+    c.setTransform(w / 480, 0, 0, w / 480, 0, 0);
+    c.clearRect(0, 0, 480, 720);
+    callouts(c, g, me);
+  } else paintClassic(c, g, me);
+  ambience(g);
+  flightDeck(c, g, p);
 }
 function preview(c, g) {
   let p = g.players[0];
@@ -418,22 +546,27 @@ function preview(c, g) {
     e.y += 1.55;
     e.hit--;
   }
-  if (g.t % 280 === 64 && tab === 2) {
+  if (g.t % 280 === 64 && (tab === 2 || tab === 4)) {
     p.u = 100;
     ultimate(g, p);
   }
   systems(g);
   if (p.over) p.over--;
   shoot(g, p);
+  modTick(g, p);
   stepShots(g);
   g.enemies = g.enemies.filter((e) => e.y < 321 && e.hp > 0);
   g.fx = g.fx.filter((f) => ++f.a < f.d);
+  const rich = stagecraft.range(c, g);
   c.setTransform(2, 0, 0, 2, 0, 0);
-  rect(c, 0, 0, 270, 440, "#021129");
-  for (let i = 0; i < 16; i++) {
-    rect(c, 0, i * 32 + (g.t % 32), 270, 1, "#17315b");
-    rect(c, i * 32, 0, 1, 440, "#17315b");
+  if (rich) callouts(c, g, 0, true);
+  else {
+    rect(c, 0, 0, 270, 440, "#021129");
+    for (let i = 0; i < 16; i++) {
+      rect(c, 0, i * 32 + (g.t % 32), 270, 1, "#17315b");
+      rect(c, i * 32, 0, 1, 440, "#17315b");
+    }
+    drawWorld(c, g, 0, true);
   }
-  drawWorld(c, g, 0, true);
   txt(c, L("테스트 비행") + "    /    LV. " + p.m, 14, 24, 13, "#86dcff");
 }

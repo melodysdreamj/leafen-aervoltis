@@ -1,0 +1,286 @@
+Pictures of the game
+
+Made for this project with OpenAI image generation, twenty-two requests in all.
+Every result is in use. The finished pictures are in ui/art/.
+
+Stages: ten requests. Each sent one reference, a crop of the stage as it looked
+in the previous version of the game. tools/prepare-art.cjs split every result
+into panels, removed the green screen and computed the cut lines in seams.json.
+
+Ships, enemies and bosses: four requests. Each sent one reference, a sheet with
+the matching sprites of ui/jets.png and ui/armada.png. tools/prepare-art.cjs cut
+the machines out by their alpha channel and scaled and moved each one until its
+outline matched the original sprite, so every design keeps its size and centre.
+boss4 has no picture of its own. It is boss0 in other colours, as before.
+
+Title, new enemies, mid-bosses, icons and medals: eight requests. Their results
+are in art/source/ as WebP. tools/prepare-art.cjs cut them up for ui/art/.
+
+------------------------------------------------------------------------
+stage-0.webp
+
+Background art for the scrolling field of a vertical arcade shooter, an ultra detailed HD remaster of the attached stage. Landscape 3:2 image made of exactly TWO tall terrain panels placed side by side, edge to edge, each panel exactly half of the image width and the full image height, with one straight vertical boundary in the middle and no gap, border or frame. Both panels show different stretches of the same place, in the same scale, light and palette.
+Camera: high bird's-eye view looking almost straight down from an aircraft, no horizon, no perspective convergence, everything at one constant scale from top to bottom.
+Place: a tropical archipelago. Deep sapphire open ocean, turquoise shallows and reefs with visible coral, white surf rings, lush palm islands with sandy beaches and rocky peaks. The left panel has one large island at its left side with a military airstrip, hangar, control tower and a harbour pier. The right panel has a chain of smaller islands, sandbars, a lighthouse and a radar dish station on one island.
+Composition of each panel: a wide lane of calm, dark, deep water runs down the middle, islands sit toward the left and right sides. The top edge and the bottom edge of both panels must show the same kind of terrain in the same positions so that the panels can be stacked vertically in any order and tile seamlessly: no landmark, building or object may touch or cross the top or bottom edge.
+Style: premium 2D game environment painting, crisp and richly detailed, believable materials, clear sunlight direction from the upper left with soft shadows, strong sense of height, deep rich colours, moderate contrast. No aircraft, no missiles, no people, no text, no letters, no logos, no interface, no clouds covering the ground, no vignette.
+
+------------------------------------------------------------------------
+stage-1.webp
+
+Background art for the scrolling field of a vertical arcade shooter, an ultra detailed HD remaster of the attached stage. Landscape 3:2 image made of exactly TWO tall terrain panels placed side by side, edge to edge, each panel exactly half of the image width and the full image height, with one straight vertical boundary in the middle and no gap, border or frame. Both panels show different stretches of the same place, in the same scale, light and palette.
+Camera: high bird's-eye view looking almost straight down from an aircraft, no horizon, no perspective convergence, everything at one constant scale from top to bottom.
+Place: a rust red desert canyon. Layered sandstone mesas and buttes, deep shadowed gorges, wind-rippled orange sand, dry shrubs. The left panel has a desert refinery with storage tanks, chimneys and pipelines on the right side. The right panel has an old stone arch railway bridge, a radio mast and a mining outpost.
+Composition of each panel: a wide lane of smooth, darker rippled sand and canyon floor runs down the middle, tall mesas and cliffs rise along the left and right sides. The top edge and the bottom edge of both panels must show the same kind of terrain in the same positions so that the panels can be stacked vertically in any order and tile seamlessly: no landmark, building or object may touch or cross the top or bottom edge.
+Style: premium 2D game environment painting, crisp and richly detailed, believable materials, clear sunlight direction from the upper left with soft shadows, strong sense of height, deep rich colours, moderate contrast. No aircraft, no missiles, no people, no text, no letters, no logos, no interface, no clouds covering the ground, no vignette.
+
+------------------------------------------------------------------------
+stage-2.webp
+
+Background art for the scrolling field of a vertical arcade shooter, an ultra detailed HD remaster of the attached stage. Landscape 3:2 image made of exactly TWO tall terrain panels placed side by side, edge to edge, each panel exactly half of the image width and the full image height, with one straight vertical boundary in the middle and no gap, border or frame. Both panels show different stretches of the same place, in the same scale, light and palette.
+Camera: high bird's-eye view looking almost straight down from an aircraft, no horizon, no perspective convergence, everything at one constant scale from top to bottom.
+Place: a cyberpunk megacity at night seen from above. Dense dark skyscraper roofs with air conditioning units, helipads, antennas, glowing cyan and magenta windows, holographic light panels without any writing, rain-wet streets with streams of white and red traffic lights. A dark canal with reflections runs through the city. The left panel has elevated curved highways crossing the canal with traffic. The right panel has a power plant with two cooling towers and a glowing plaza.
+Composition of each panel: the wide dark canal runs straight down the middle, exactly centred, with rows of cyan guide lights on both banks; towers fill the left and right sides. The top edge and the bottom edge of both panels must show the same kind of terrain in the same positions so that the panels can be stacked vertically in any order and tile seamlessly: no landmark, building or object may touch or cross the top or bottom edge.
+Style: premium 2D game environment painting, crisp and richly detailed, believable materials, clear sunlight direction from the upper left with soft shadows, strong sense of height, deep rich colours, moderate contrast. No aircraft, no missiles, no people, no text, no letters, no logos, no interface, no clouds covering the ground, no vignette.
+
+------------------------------------------------------------------------
+stage-3.webp
+
+Background art for the scrolling field of a vertical arcade shooter, an ultra detailed HD remaster of the attached stage. Landscape 3:2 image made of exactly TWO tall terrain panels placed side by side, edge to edge, each panel exactly half of the image width and the full image height, with one straight vertical boundary in the middle and no gap, border or frame. Both panels show different stretches of the same place, in the same scale, light and palette.
+Camera: high bird's-eye view looking almost straight down from an aircraft, no horizon, no perspective convergence, everything at one constant scale from top to bottom.
+Place: a polar strait. Dark teal arctic water with drifting broken ice floes and pancake ice, towering blue-white glacier cliffs with deep crevasses, black rock ridges dusted in snow. The left panel has a red polar research base with a geodesic dome, radar and pier on the right shore. The right panel has a frozen shipwreck locked in ice near the left shore and a field of icebergs.
+Composition of each panel: a wide lane of dark teal water with only a few small floes runs down the middle, exactly centred; glaciers and rock rise along the left and right sides. The top edge and the bottom edge of both panels must show the same kind of terrain in the same positions so that the panels can be stacked vertically in any order and tile seamlessly: no landmark, building or object may touch or cross the top or bottom edge.
+Style: premium 2D game environment painting, crisp and richly detailed, believable materials, clear sunlight direction from the upper left with soft shadows, strong sense of height, deep rich colours, moderate contrast. No aircraft, no missiles, no people, no text, no letters, no logos, no interface, no clouds covering the ground, no vignette.
+
+------------------------------------------------------------------------
+stage-4.webp
+
+Background art for the scrolling field of a vertical arcade shooter, an ultra detailed HD remaster of the attached stage. Landscape 3:2 image made of exactly TWO tall terrain panels placed side by side, edge to edge, each panel exactly half of the image width and the full image height, with one straight vertical boundary in the middle and no gap, border or frame. Both panels show different stretches of the same place, in the same scale, light and palette.
+Camera: high bird's-eye view looking almost straight down from an aircraft, no horizon, no perspective convergence, everything at one constant scale from top to bottom.
+Place: a volcano fortress. Cracked black basalt plains, glowing orange and yellow lava rivers and falls, ash-grey crags, massive dark gothic-industrial bunkers and walls with orange-lit windows, artillery emplacements without crew. The left panel has a gigantic fortress gate and foundry on the left side. The right panel has a caldera lava lake on the right side with chains and bridges.
+Composition of each panel: a wide lane of dark cracked basalt with only thin glowing cracks runs down the middle, exactly centred; lava rivers flow along both sides of it and fortifications and crags fill the left and right sides. The top edge and the bottom edge of both panels must show the same kind of terrain in the same positions so that the panels can be stacked vertically in any order and tile seamlessly: no landmark, building or object may touch or cross the top or bottom edge.
+Style: premium 2D game environment painting, crisp and richly detailed, believable materials, clear sunlight direction from the upper left with soft shadows, strong sense of height, deep rich colours, moderate contrast. No aircraft, no missiles, no people, no text, no letters, no logos, no interface, no clouds covering the ground, no vignette.
+
+------------------------------------------------------------------------
+stage-5.webp
+
+Background art for the scrolling field of a vertical arcade shooter, an ultra detailed HD remaster of the attached stage. Landscape 3:2 image made of exactly TWO tall terrain panels placed side by side, edge to edge, each panel exactly half of the image width and the full image height, with one straight vertical boundary in the middle and no gap, border or frame. Both panels show different stretches of the same place, in the same scale, light and palette.
+Camera: high bird's-eye view looking almost straight down from an aircraft, no horizon, no perspective convergence, everything at one constant scale from top to bottom.
+Place: a jade green jungle with a lost civilisation. Dense layered rainforest canopy, giant palms and ferns, mossy cliffs, turquoise river with cascades and white foam, ancient overgrown stone temples, stairways and arches. The left panel has a giant weathered stone face carved into a cliff on the left side and a stepped pyramid. The right panel has a circular stone ruin and a rope bridge across the river.
+Composition of each panel: the turquoise river runs down the middle, exactly centred and dark in its deepest part, jungle and ruins fill the left and right sides. The top edge and the bottom edge of both panels must show the same kind of terrain in the same positions so that the panels can be stacked vertically in any order and tile seamlessly: no landmark, building or object may touch or cross the top or bottom edge.
+Style: premium 2D game environment painting, crisp and richly detailed, believable materials, clear sunlight direction from the upper left with soft shadows, strong sense of height, deep rich colours, moderate contrast. No aircraft, no missiles, no people, no text, no letters, no logos, no interface, no clouds covering the ground, no vignette.
+
+------------------------------------------------------------------------
+stage-6.webp
+
+Background art for the scrolling field of a vertical arcade shooter, an ultra detailed HD remaster of the attached stage. Landscape 3:2 image made of exactly TWO tall terrain panels placed side by side, edge to edge, each panel exactly half of the image width and the full image height, with one straight vertical boundary in the middle and no gap, border or frame. Both panels show different stretches of the same place, in the same scale, light and palette.
+Camera: high bird's-eye view looking almost straight down from an aircraft, no horizon, no perspective convergence, everything at one constant scale from top to bottom.
+Place: a storm-tossed ocean with a naval battle fleet. Dark navy waves with long swells, foam streaks and white wakes. The left panel has one gigantic modern aircraft carrier seen from directly above, vertical, centred, its whole hull inside the panel, dark grey deck with worn lane markings, elevators, island tower on the left, wake behind it at the bottom. The right panel has open stormy sea with two grey destroyers and one supply ship, all vertical and bow up, near the left and right sides, each with a long foaming wake.
+Composition of each panel: the ships point straight up; only dark stormy sea with foam touches the top and bottom edges. The top edge and the bottom edge of both panels must show the same kind of terrain in the same positions so that the panels can be stacked vertically in any order and tile seamlessly: no landmark, building or object may touch or cross the top or bottom edge.
+Style: premium 2D game environment painting, crisp and richly detailed, believable materials, clear sunlight direction from the upper left with soft shadows, strong sense of height, deep rich colours, moderate contrast. No aircraft, no missiles, no people, no text, no letters, no logos, no interface, no clouds covering the ground, no vignette.
+
+------------------------------------------------------------------------
+stage-7.webp
+
+Background art for the scrolling field of a vertical arcade shooter, an ultra detailed HD remaster of the attached stage. Landscape 3:2 image made of exactly TWO tall terrain panels placed side by side, edge to edge, each panel exactly half of the image width and the full image height, with one straight vertical boundary in the middle and no gap, border or frame. Both panels show different stretches of the same place, in the same scale, light and palette.
+Camera: high bird's-eye view looking almost straight down from an aircraft, no horizon, no perspective convergence, everything at one constant scale from top to bottom.
+Place: a Japanese mountain castle in full cherry blossom at dusk. Clouds of pink blossom trees, blue-grey tiled roofs, stone walls, lantern-lit stairways, mossy cliffs, a narrow gorge with a dark blue stream, small waterfalls and drifting petals on the water. The left panel has a magnificent multi-storey white castle keep on the right side. The right panel has a red pagoda on the left side and a red arched bridge across the gorge.
+Composition of each panel: the dark gorge with its stream runs down the middle, exactly centred, calm and dark; blossom trees, roofs and cliffs fill the left and right sides. The top edge and the bottom edge of both panels must show the same kind of terrain in the same positions so that the panels can be stacked vertically in any order and tile seamlessly: no landmark, building or object may touch or cross the top or bottom edge.
+Style: premium 2D game environment painting, crisp and richly detailed, believable materials, clear sunlight direction from the upper left with soft shadows, strong sense of height, deep rich colours, moderate contrast. No aircraft, no missiles, no people, no text, no letters, no logos, no interface, no clouds covering the ground, no vignette.
+
+------------------------------------------------------------------------
+stage-8.webp, near-8.webp
+
+Background art for the scrolling field of a vertical arcade shooter, an ultra detailed HD remaster of the attached stage. Landscape 3:2 image made of exactly TWO tall panels placed side by side, edge to edge, each panel exactly half of the image width and the full image height, with one straight vertical boundary in the middle and no gap, border or frame.
+LEFT panel, the far layer: a coastline and countryside at dusk seen straight down from very high altitude, dark violet and indigo land, a winding river and bays reflecting the orange sunset, sprawling golden city lights and highways like glowing threads, thin haze. No clouds in this panel. No horizon, constant scale from top to bottom.
+RIGHT panel, the near layer: separate towering cumulus clouds seen from above, glowing orange, gold, peach and rose on their upper left sides and deep violet in their shadows, voluminous and richly detailed, with crisp billowing edges, arranged mostly along the left and right sides with a wide empty lane down the middle. Everything between the clouds in this panel is one perfectly flat pure green, exactly #00FF00, like a chroma key screen, without any gradient, haze, glow or shadow on the green. No green anywhere on the clouds.
+In both panels nothing distinctive touches the top or bottom edge, so that each panel can repeat vertically.
+Style: premium 2D game environment painting, crisp, luminous, deep rich colours. No aircraft, no birds, no sun disc, no people, no text, no interface.
+
+------------------------------------------------------------------------
+stage-9.webp, near-9.webp
+
+Background art for the scrolling field of a vertical arcade shooter, an ultra detailed HD remaster of the attached stage. Landscape 3:2 image made of exactly TWO tall panels placed side by side, edge to edge, each panel exactly half of the image width and the full image height, with one straight vertical boundary in the middle and no gap, border or frame.
+LEFT panel, the far layer: the night-to-day side of a blue planet seen straight down from orbit, filling the whole panel: deep navy oceans, swirling white cloud systems with one cyclone, dark continents with faint golden city lights, subtle aurora. No horizon, no space, no stars.
+RIGHT panel, the near layer: a gigantic orbital shipyard seen from above: steel truss towers, docking arms, pipes, pressurised modules, golden solar panels, cranes with small amber and cyan lamps, a partly built starship hull. The structures run continuously from the top edge to the bottom edge along the left side and along the right side only, and a few docking arms reach inward. A wide empty lane stays open down the middle. All empty space in this panel is one perfectly flat pure green, exactly #00FF00, like a chroma key screen, without any gradient, glow, stars or shadow on the green. No green anywhere on the structures.
+At the top and bottom edge of the right panel only plain vertical trusses and pipes may cross the edge, in the same positions at the top and at the bottom, so that the panel can repeat vertically.
+Style: premium 2D game environment painting, crisp hard-surface detail, strong sunlight from the upper left, deep rich colours. No aircraft, no people, no text, no letters, no logos, no interface.
+
+------------------------------------------------------------------------
+hulls.webp: ship0 to ship3, foe0 to foe3
+
+A sprite sheet for a premium HD vertical arcade shooter. Repaint the attached sprite sheet: the same 8 machines in the same grid, order, positions, sizes and proportions, each one seen from the same viewpoint as in the reference, but rebuilt as an ultra detailed modern HD game sprite instead of coarse pixel art.
+Canvas: landscape 3:2, fully TRANSPARENT background (real alpha channel). A strict grid of 4 columns and 2 rows. Each machine is complete, centred in its cell, with a generous empty transparent gap on every side; nothing touches a neighbour or the image border.
+Row 1, four player fighter jets, nose pointing UP, engines at the bottom, glossy cyan glass canopy in the middle, no missiles:
+1. white and red slender delta fighter with red nose tip, red outer wing panels, two big round engine nozzles at the bottom.
+2. white and blue fighter with two very long thin rail cannons reaching up past the nose on both sides, swept blue wings.
+3. white and green heavy gunship, compact and wide, grey nose cone, a four-barrel gun pod on each shoulder, short stepped wings.
+4. white and golden yellow fighter, long needle nose, wide wings with a grey gun pod on each wing, golden fins.
+Row 2, four enemy aircraft, nose pointing DOWN toward the bottom of the image, engines at the top:
+5. charcoal black flat delta wing interceptor with bright orange stripes and an orange nose tip at the bottom, two engines at the top.
+6. violet twin-boom fighter, slim central body with a pointed nose at the bottom, a long grey cannon pointing down on both sides.
+7. bulky olive green armoured gunship, broad shoulders, yellow markings, two red sensor eyes on the middle line, a rotary gun pointing down on each side.
+8. sand brown attack craft with two red rocket boxes, each showing six round red rocket tips, a small red lens in the centre, three short barrels pointing down.
+Keep for every machine: its silhouette and outline, the facing, the left-right symmetry, every gun, engine, wing, claw and tank in the same place, and its colour scheme. A player must recognise each design immediately.
+Change: replace all blocky pixels, speckled noise and random orange dots by smooth, crisp, high resolution hard-surface painting. Bevelled armour plates with fine panel lines, bolts, vents, hoses and machined barrels, brushed and painted metal with believable highlights, slightly worn paint on the edges, deep ambient occlusion between the parts, layered depth from low parts to high parts. Clear large shapes first, detail second. Colours rich and clearly lighter than the gaps between the plates, so that each machine still reads at thumbnail size. Thin dark contour around the silhouette, clean anti-aliased edges.
+Light: soft, even light from above and slightly from the upper left, the same for all. No engine flames, no muzzle flash, no smoke, no glow or halo outside the silhouette, no cast shadow, no ground, no background, no frames, no grid lines, no text, no letters, no numbers, no logos, no extra objects.
+
+------------------------------------------------------------------------
+hulls.webp: site0 to site3, module0 to module2
+
+A sprite sheet for a premium HD vertical arcade shooter. Repaint the attached sprite sheet: the same 7 machines in the same grid, order, positions, sizes and proportions, each one seen from the same viewpoint as in the reference, but rebuilt as an ultra detailed modern HD game sprite instead of coarse pixel art.
+Canvas: landscape 3:2, fully TRANSPARENT background (real alpha channel). Row 1 has 4 machines, row 2 has 3 machines, both rows spread evenly over the full width. Each machine is complete, centred in its cell, with a generous empty transparent gap on every side; nothing touches a neighbour or the image border.
+Row 1, four ground installations:
+1. olive green heavy battle tank, long gun barrel pointing DOWN, wide black tracks on both sides, two round hatches at the back, amber lamps.
+2. grey concrete radar base on a rectangular platform with a big white geodesic dome in the middle, a small dome, a wide mesh radar dish at the top, a red and white lattice mast at the upper right, small buildings with green roofs, yellow and black hazard stripes.
+3. fuel depot platform with two big round white tanks with orange bands, orange pipes, an orange crane at the upper right, orange and white hazard blocks at the lower edge.
+4. grey octagonal fortress turret with a twin cannon pointing DOWN, armoured ring, yellow hazard line, small red lamps on the corners.
+Row 2, three detachable weapon modules of a giant warship:
+5. bright red double cannon pod, two thick silver barrels pointing DOWN with red rings, yellow slats on top.
+6. black and golden yellow missile rack with four big silver missiles with red tips pointing DOWN side by side.
+7. round silver armoured sphere drone with a large glowing red lens in the centre, orange lit slots around it and golden clasps at the top and at the bottom.
+Keep for every machine: its silhouette and outline, the facing, the left-right symmetry, every gun, engine, wing, claw and tank in the same place, and its colour scheme. A player must recognise each design immediately.
+Change: replace all blocky pixels, speckled noise and random orange dots by smooth, crisp, high resolution hard-surface painting. Bevelled armour plates with fine panel lines, bolts, vents, hoses and machined barrels, brushed and painted metal with believable highlights, slightly worn paint on the edges, deep ambient occlusion between the parts, layered depth from low parts to high parts. Clear large shapes first, detail second. Colours rich and clearly lighter than the gaps between the plates, so that each machine still reads at thumbnail size. Thin dark contour around the silhouette, clean anti-aliased edges.
+Light: soft, even light from above and slightly from the upper left, the same for all. No engine flames, no muzzle flash, no smoke, no glow or halo outside the silhouette, no cast shadow, no ground, no background, no frames, no grid lines, no text, no letters, no numbers, no logos, no extra objects.
+
+------------------------------------------------------------------------
+hulls.webp: boss1, boss2, boss5, boss6, boss7
+
+A sprite sheet for a premium HD vertical arcade shooter. Repaint the attached sprite sheet: the same 5 machines in the same grid, order, positions, sizes and proportions, each one seen from the same viewpoint as in the reference, but rebuilt as an ultra detailed modern HD game sprite instead of coarse pixel art.
+Canvas: landscape 3:2, fully TRANSPARENT background (real alpha channel). Row 1 has 3 machines, row 2 has 2 machines, both rows centred. Each machine is complete, centred in its cell, with a generous empty transparent gap on every side; nothing touches a neighbour or the image border.
+Five gigantic boss war machines, all facing DOWN, every one with a round glowing red reactor core on its middle line, bright and unobstructed:
+1. rust red mechanical crab with six curved claws, the lower pair very large, and one big rotary cannon pointing down in the middle.
+2. violet stealth warship shaped like a four-pointed star, long blade nose pointing down, long spine at the top, thin orange lines, twin guns under the wings.
+3. emerald green mechanical mantis with golden antennae, many jointed legs, two long curved silver scythe blades at the bottom, small red lamps.
+4. steel grey battleship with its pointed blue bow at the bottom, light wooden deck, a bridge tower at the top, grey twin and triple gun turrets along both sides.
+5. magenta and gold mechanical butterfly with four ornate bat-like wings, golden antennae, two slim white guns, white curved tail blades and a pointed golden abdomen.
+Keep for every machine: its silhouette and outline, the facing, the left-right symmetry, every gun, engine, wing, claw and tank in the same place, and its colour scheme. A player must recognise each design immediately.
+Change: replace all blocky pixels, speckled noise and random orange dots by smooth, crisp, high resolution hard-surface painting. Bevelled armour plates with fine panel lines, bolts, vents, hoses and machined barrels, brushed and painted metal with believable highlights, slightly worn paint on the edges, deep ambient occlusion between the parts, layered depth from low parts to high parts. Clear large shapes first, detail second. Colours rich and clearly lighter than the gaps between the plates, so that each machine still reads at thumbnail size. Thin dark contour around the silhouette, clean anti-aliased edges.
+Light: soft, even light from above and slightly from the upper left, the same for all. No engine flames, no muzzle flash, no smoke, no glow or halo outside the silhouette, no cast shadow, no ground, no background, no frames, no grid lines, no text, no letters, no numbers, no logos, no extra objects.
+
+------------------------------------------------------------------------
+hulls.webp: boss0, boss3, boss8, boss9
+
+A sprite sheet for a premium HD vertical arcade shooter. Repaint the attached sprite sheet: the same 4 machines in the same grid, order, positions, sizes and proportions, each one seen from the same viewpoint as in the reference, but rebuilt as an ultra detailed modern HD game sprite instead of coarse pixel art.
+Canvas: square 1:1, fully TRANSPARENT background (real alpha channel). A strict grid of 2 columns and 2 rows. Each machine is complete, centred in its cell, with a generous empty transparent gap on every side; nothing touches a neighbour or the image border.
+Four gigantic boss war machines, all facing DOWN, every one with a round glowing red reactor core on its middle line, bright and unobstructed:
+1. navy blue flying fortress shaped like a manta ray with broad armoured shoulders, one orange stripe on each shoulder, an orange lit window at the top, two rotary cannons and one longer central cannon pointing down.
+2. pale ice blue and black double-hulled carrier, two long light armoured hulls at the sides joined by a dark central spine, three big rotary cannons pointing down, small guns on the outside.
+3. white and gold mechanical phoenix, golden eagle head at the top, wide spread wings with layered white feathers and golden tips, golden tail feathers pointing down, a small gun pod under each wing.
+4. dark violet and gold demon fortress, a crown of long golden spikes at the top and at the sides, layered violet armour with thin glowing orange slits, three thick silver cannons pointing down.
+Keep for every machine: its silhouette and outline, the facing, the left-right symmetry, every gun, engine, wing, claw and tank in the same place, and its colour scheme. A player must recognise each design immediately.
+Change: replace all blocky pixels, speckled noise and random orange dots by smooth, crisp, high resolution hard-surface painting. Bevelled armour plates with fine panel lines, bolts, vents, hoses and machined barrels, brushed and painted metal with believable highlights, slightly worn paint on the edges, deep ambient occlusion between the parts, layered depth from low parts to high parts. Clear large shapes first, detail second. Colours rich and clearly lighter than the gaps between the plates, so that each machine still reads at thumbnail size. Thin dark contour around the silhouette, clean anti-aliased edges.
+Light: soft, even light from above and slightly from the upper left, the same for all. No engine flames, no muzzle flash, no smoke, no glow or halo outside the silhouette, no cast shadow, no ground, no background, no frames, no grid lines, no text, no letters, no numbers, no logos, no extra objects.
+
+------------------------------------------------------------------------
+sky.webp
+art/source/title.webp. One reference, the title picture of the previous version.
+
+Edit the attached picture (it is the title screen of our own game Aervoltis). Repaint the very same picture in a new finish, landscape 16:9, as large as you can.
+Keep: the same composition, camera and crop, the same red, white and dark grey twin-tailed fighter jet at exactly the same place, size and angle with its nose at the lower middle left, the two blue-white burning engines at the upper right, the missiles and gatling guns under the wings, the empty deep blue sky on the left third, the sunlit clouds and the green islands in the blue sea at the bottom.
+Change only the finish: no pixel art, no visible square pixels, no dithering. Make it a premium hand-painted key visual of a modern arcade shooter: smooth clean edges, crisp panel lines, rivets and hatches, believable painted metal with soft reflections of sky and sea, warm sunlight from the upper left, cool bounce light from below, a glossy blue canopy with a pilot silhouette, luminous volumetric clouds, fine glitter on the sea, thin vapour trails from the wing tips, deep saturated colours, strong depth.
+No text, no letters, no logo, no emblem with writing, no interface, no frame, no other aircraft in front.
+
+Use your built-in image generation tool exactly ONCE for this (no drawing by code, no SVG, no second attempt). Then copy the produced picture file, unchanged, into the current folder as out.png, and answer only with its pixel size.
+
+------------------------------------------------------------------------
+hulls.webp: foe4 and up, the enemies of stages 3 to 10
+art/source/foes.webp. One reference, a sheet with finished machines of hulls.webp.
+
+Sprite sheet for our own vertical arcade shooter. The attached sheet shows machines that are already in the game: match their finish exactly (crisp HD painted hard-surface machines, dark outline, dense panel lines, rivets, small glowing lamps, light from the upper left, seen from directly above, no perspective).
+Draw EIGHT new enemy machines in a strict grid of 4 columns and 2 rows, one machine centred in each cell with generous empty space around it, nothing touching another cell. Every machine is seen from straight above and faces DOWN (its nose and guns point to the bottom edge). Each is left-right symmetric.
+Row 1, from left to right:
+1. Suicide drone: small, compact, black and hazard-orange, four short spiky fins, one big glowing red eye in the middle.
+2. Frost ship: white and pale ice-blue armour, two crystal-tipped freezing cannons, glowing cyan vents.
+3. Beam ship: dark crimson and gunmetal, one very large round ruby lens in the centre with a short heavy barrel pointing down.
+4. Stealth ship: flat smooth manta-shaped wing, black with thin violet light lines.
+Row 2, from left to right:
+5. Shield carrier: round steel-blue hull with three glowing blue dome emitters and an antenna ring.
+6. Splitter: three egg-shaped magenta and cream pods locked together by dark clamps.
+7. Sniper: narrow ochre and dark brown hull with one extremely long thin rail barrel pointing down.
+8. Gravity mine: a thick dark metal ring with violet glowing coils around a black hole-like core.
+Background: one perfectly flat pure green, exactly #00FF00, like a chroma key screen, with no gradient, no shadow, no glow on the green. No green parts on the machines. No text, no numbers, no letters, no grid lines, no frame.
+
+Use your built-in image generation tool exactly ONCE for this (no drawing by code, no SVG, no second attempt). Then copy the produced picture file, unchanged, into the current folder as out.png, and answer only with its pixel size.
+
+------------------------------------------------------------------------
+hulls.webp: the mid-bosses
+art/source/mids.webp. One reference, a sheet with finished machines of hulls.webp.
+
+Sprite sheet for our own vertical arcade shooter. The attached sheet shows machines that are already in the game: match their finish exactly (crisp HD painted hard-surface machines, dark outline, dense panel lines, rivets, small glowing lamps, light from the upper left, seen from directly above, no perspective).
+Draw TEN heavy mid-boss war machines in a strict grid of 5 columns and 2 rows, one machine centred in each cell, filling about 80 percent of the cell, with clear empty space around it, nothing touching another cell. Every machine is seen from straight above and faces DOWN (nose and guns point to the bottom edge). Each is left-right symmetric, bulky, wider than it is tall, with its own strong silhouette and two or three visible gun mounts.
+Row 1, from left to right:
+1. Heavy coast bomber: olive and cream, four propellers, broad straight wings.
+2. Desert crawler gunship: sand yellow armour, twin long cannons, tracked side skirts.
+3. Forge carrier: dark iron with molten orange furnace vents, drone bays on both sides.
+4. Glacier frigate: white and ice blue, crystal prow, cyan reactor.
+5. Laser platform: crimson and black, three big ruby lenses.
+Row 2, from left to right:
+6. Phantom bomber: black violet flying wing with thin magenta light lines.
+7. Bastion: round steel fortress with blue shield domes and a gun ring.
+8. Hive ship: magenta and cream organic pods held by dark clamps.
+9. Longbow cruiser: ochre and brown, one huge central rail cannon.
+10. Singularity ship: gunmetal ring hull with a violet black-hole core and four claw arms.
+Background: one perfectly flat pure green, exactly #00FF00, like a chroma key screen, with no gradient, no shadow, no glow on the green. No green parts on the machines. No text, no numbers, no letters, no grid lines, no frame.
+
+Use your built-in image generation tool exactly ONCE for this (no drawing by code, no SVG, no second attempt). Then copy the produced picture file, unchanged, into the current folder as out.png, and answer only with its pixel size.
+
+------------------------------------------------------------------------
+icons.webp: modules, fire and frost
+art/source/icons1.webp. One reference, a sheet with finished machines of hulls.webp.
+
+Icon sheet for upgrade cards in our own HD arcade air-combat shooter. The attached sheet shows machines of the game: use the same finish (crisp painted hard-surface objects, dark outline, rivets, glowing parts, light from the upper left).
+Draw EIGHTEEN separate icons in a strict grid of 6 columns and 3 rows, one object centred in each cell, all the same visual size (about 75 percent of the cell), bold simple silhouettes that still read at 48 pixels, clear empty space around each, nothing touching another cell. No icon has a plate, circle or frame behind it.The first nine icons (row 1 all six, row 2 first three) are the FIRE family: orange, red and gold. In order: 1 a flame-tipped bullet; 2 a bomb fuse burning down; 3 a ring of heat waves; 4 a red-hot gun barrel; 5 a napalm canister dripping fire; 6 a spark striking a fuel drop; 7 a flame splitting into three flames; 8 a small blazing sun held in a metal cage; 9 a phoenix made of fire with spread wings.
+The next nine icons (row 2 last three, row 3 all six) are the COLD family: ice blue, white and cyan. In order: 10 a bullet covered in frost; 11 a cryo reactor core with cyan liquid; 12 a cluster of sharp ice shards; 13 a vent blowing cold mist; 14 a gear frozen solid inside an ice block; 15 a swirling blizzard; 16 a mirror shield made of ice; 17 an hourglass filled with snow; 18 a frozen planet with an ice crown.Background: one perfectly flat pure green, exactly #00FF00, like a chroma key screen, no gradient, no shadow, no glow on the green. No green parts on the icons. No text, no numbers, no letters, no grid lines, no frame.
+
+Use your built-in image generation tool exactly ONCE for this (no drawing by code, no SVG, no second attempt). Then copy the produced picture file, unchanged, into the current folder as out.png, and answer only with its pixel size.
+
+------------------------------------------------------------------------
+icons.webp: modules, second sheet of eighteen
+art/source/icons2.webp. One reference, a sheet with finished pictures of the game.
+
+Icon sheet for upgrade cards in our own HD arcade air-combat shooter. The attached sheet shows icons we already have: use exactly the same finish (crisp painted objects, dark outline, rivets, glowing parts, light from the upper left).
+Draw EIGHTEEN separate icons in a strict grid of 6 columns and 3 rows, one object centred in each cell, all the same visual size (about 75 percent of the cell), bold simple silhouettes that still read at 48 pixels, clear empty space around each, nothing touching another cell. No icon has a plate, circle or frame behind it.
+The first nine icons (row 1 all six, row 2 first three) are the LIGHTNING family: electric yellow and violet. In order: 1 a bullet wrapped in small lightning; 2 a crackling static ball; 3 a voltage gauge at maximum with sparks; 4 a heavy battery cell; 5 one big lightning bolt striking down; 6 a pulse coil sending out rings; 7 a net woven of lightning; 8 a storm cloud with one glowing eye; 9 a floating superconductor engine ring.
+The next nine icons (row 2 last three, row 3 all six) are the HOMING family: orange-red and white. In order: 10 a radar dish; 11 a missile pod with four missiles; 12 a laser target marker device with a red crosshair lens; 13 a mechanical hound head; 14 a small winged drone; 15 a missile flying in a tight loop; 16 a mechanical wasp nest; 17 a queen wasp robot with a crown; 18 an autopilot robot head with a headset.
+Background: one perfectly flat pure green, exactly #00FF00, like a chroma key screen, no gradient, no shadow, no glow on the green. No green parts on the icons. No text, no numbers, no letters, no grid lines, no frame.
+
+Use your built-in image generation tool exactly ONCE for this (no drawing by code, no SVG, no second attempt). Then copy the produced picture file, unchanged, into the current folder as out.png, and answer only with its pixel size.
+
+------------------------------------------------------------------------
+icons.webp: modules, third sheet of eighteen
+art/source/icons3.webp. One reference, a sheet with finished pictures of the game.
+
+Icon sheet for upgrade cards in our own HD arcade air-combat shooter. The attached sheet shows icons we already have: use exactly the same finish (crisp painted objects, dark outline, rivets, glowing parts, light from the upper left).
+Draw EIGHTEEN separate icons in a strict grid of 6 columns and 3 rows, one object centred in each cell, all the same visual size (about 75 percent of the cell), bold simple silhouettes that still read at 48 pixels, clear empty space around each, nothing touching another cell. No icon has a plate, circle or frame behind it.
+The first nine icons (row 1 all six, row 2 first three) are the PIERCING family: steel, white and crimson. In order: 1 a pointed armour-piercing round; 2 a rail gun with two long rails; 3 a sniper scope; 4 a cracked armour plate; 5 a double gun barrel; 6 a ghostly translucent violet bullet; 7 a golden lance of light; 8 a glass cannon with cracks; 9 a single dense dark star core held by steel prongs.
+The next nine icons (row 2 last three, row 3 all six) are the EXPLOSIVE family: dark iron, red and yellow. In order: 10 a high-explosive shell; 11 a red barrel bursting open; 12 a cluster bomb releasing small bomblets; 13 a big powder keg; 14 a time bomb with a clock face without digits; 15 three bombs falling in a row; 16 a round shock wave of dust and debris; 17 a melting reactor core; 18 a chain of three linked explosions.
+Background: one perfectly flat pure green, exactly #00FF00, like a chroma key screen, no gradient, no shadow, no glow on the green. No green parts on the icons. No text, no numbers, no letters, no grid lines, no frame.
+
+Use your built-in image generation tool exactly ONCE for this (no drawing by code, no SVG, no second attempt). Then copy the produced picture file, unchanged, into the current folder as out.png, and answer only with its pixel size.
+
+------------------------------------------------------------------------
+icons.webp: modules, defence and motion
+art/source/icons4.webp. One reference, a sheet with finished pictures of the game.
+
+Icon sheet for upgrade cards in our own HD arcade air-combat shooter. The attached sheet shows icons we already have: use exactly the same finish (crisp painted objects, dark outline, rivets, glowing parts, light from the upper left).
+Draw EIGHTEEN separate icons in a strict grid of 6 columns and 3 rows, one object centred in each cell, all the same visual size (about 75 percent of the cell), bold simple silhouettes that still read at 48 pixels, clear empty space around each, nothing touching another cell. No icon has a plate, circle or frame behind it.
+The first nine icons (row 1 all six, row 2 first three) are the DEFENCE family: royal blue and gold. In order: 1 a hexagon energy shield; 2 a thick riveted armour plate; 3 a small interceptor turret; 4 a wrench crossed with a glowing repair cell; 5 a shield with a sword striking back; 6 a flowing energy veil like a cape; 7 a spare wing plate folding out; 8 a golden fortress tower; 9 a curved mirror reflecting a red ray.
+The next nine icons (row 2 last three, row 3 all six) are the FLOW and SPEED family: turquoise, white and magenta. In order: 10 a spinning dynamo with sparks; 11 a small jet with two fading after-images; 12 an afterburner nozzle with a blue flame; 13 a horseshoe magnet; 14 a curved blade of wind; 15 a jet dissolving into light particles; 16 a wave curling backwards; 17 a ribbon dancer made of light; 18 a broken clock without digits, its pieces floating.
+Background: one perfectly flat pure green, exactly #00FF00, like a chroma key screen, no gradient, no shadow, no glow on the green. No green parts on the icons. No text, no numbers, no letters, no grid lines, no frame.
+
+Use your built-in image generation tool exactly ONCE for this (no drawing by code, no SVG, no second attempt). Then copy the produced picture file, unchanged, into the current folder as out.png, and answer only with its pixel size.
+
+------------------------------------------------------------------------
+icons.webp: medals, badges and signs
+art/source/medals.webp. One reference, a sheet with finished pictures of the game.
+
+Badge sheet for the menus of our own HD arcade air-combat shooter. The attached sheet shows icons we already have: use exactly the same finish (crisp painted objects, dark outline, rivets, glowing parts, light from the upper left).
+Draw TWENTY-FOUR separate objects in a strict grid of 6 columns and 4 rows, one object centred in each cell, all the same visual size (about 78 percent of the cell), bold simple silhouettes that still read at 40 pixels, clear empty space around each, nothing touching another cell.
+Row 1: 1 a golden winged victory medal; 2 a silver medal with a target; 3 a violet medal with a diamond star; 4 a rolled blue blueprint with white lines; 5 a sealed steel supply crate with a glowing gold question-mark-free lock; 6 a golden trophy cup shaped like a jet.
+Row 2, eight-family emblems, each one flat round metal badge with one simple symbol: 7 red badge with a flame; 8 ice-blue badge with a snowflake; 9 yellow badge with a lightning bolt; 10 orange badge with a crosshair; 11 white steel badge with an arrow through a plate; 12 dark red badge with an explosion burst.
+Row 3: 13 royal blue badge with a shield; 14 turquoise badge with a wing; 15 a black and red warning triangle with a skull; 16 a white and teal repair crate with a cross; 17 pilot rank wings in bronze; 18 pilot rank wings in silver.
+Row 4: 19 pilot rank wings in gold; 20 pilot rank wings in platinum with a violet gem; 21 a paint spray can with a rainbow stripe; 22 a closed book with a glowing atom on the cover; 23 an infinity symbol made of two jet trails; 24 two crossed broken swords in dark violet and gold.
+Background: one perfectly flat pure green, exactly #00FF00, like a chroma key screen, no gradient, no shadow, no glow on the green. No green parts on the objects. No text, no numbers, no letters, no grid lines, no frame.
+
+Use your built-in image generation tool exactly ONCE for this (no drawing by code, no SVG, no second attempt). Then copy the produced picture file, unchanged, into the current folder as out.png, and answer only with its pixel size.

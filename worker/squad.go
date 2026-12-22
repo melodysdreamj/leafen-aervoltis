@@ -4,139 +4,99 @@ package main
 
 import (
 	"encoding/json"
-	"strings"
+	"errors"
 	"time"
 )
 
 func main() {}
 
-// Slot zero is the flight leader. Only that authenticated member may publish
-// simulation frames. Everyone else can supply only their own flight controls.
-type pilot struct {
-	ID    string `json:"id"`
-	Load  [6]int `json:"load"`
-	Ready bool   `json:"ready"`
-	Keys  int    `json:"keys"`
-	X     int    `json:"x"`
-	Y     int    `json:"y"`
-	Ult   int    `json:"ult"`
-	Host  bool   `json:"host,omitempty"`
-	Bye   bool   `json:"bye,omitempty"`
-	Frame string `json:"frame,omitempty"`
-	owner string
-	seen  int64
-}
-type roomState struct {
-	Slots [4]*pilot `json:"slots"`
-	Frame string    `json:"frame,omitempty"`
+//go:wasmimport extism:host/env free
+func free(offset uint64)
+
+// roomAsk asks like ask in host.go and then gives the memory of the question
+// and the answer back. A flight sends big frames many times a second; without
+// this a long run would grow and slow down.
+func roomAsk(host func(uint64) uint64, request, answer any) error {
+	payload, err := json.Marshal(request)
+	if err != nil {
+		return err
+	}
+	question := store(payload)
+	reply := host(question)
+	data := load(reply)
+	free(reply)
+	free(question)
+	refused := struct {
+		Error string `json:"error"`
+	}{}
+	if json.Unmarshal(data, &refused) == nil && refused.Error != "" {
+		return errors.New(refused.Error)
+	}
+	return json.Unmarshal(data, answer)
 }
 
-func (st *roomState) accept(from roomSender, raw string, now int64) bool {
-	var p pilot
-	if len(raw) > 50000 || json.Unmarshal([]byte(raw), &p) != nil || len(p.ID) != 16 || strings.Trim(p.ID, "0123456789abcdef") != "" {
-		return false
-	}
-	if from.Guest != "" {
-		p.owner = "g" + from.Guest
-		p.Host = false
-	} else if from.Person != "" {
-		p.owner = "m" + from.Person
-	} else {
-		return false
-	}
-	seat := -1
-	for i, v := range st.Slots {
-		if v == nil {
-			continue
-		}
-		if v.owner == p.owner {
-			if v.ID != p.ID {
-				return false
-			}
-			seat = i
-		} else if v.ID == p.ID {
-			return false
-		}
-	}
-	if p.Bye {
-		if seat < 0 {
-			return false
-		}
-		st.Slots[seat] = nil
-		if seat == 0 {
-			st.Frame = ""
-		}
-		return true
-	}
-	if seat < 0 {
-		if p.Host && st.Slots[0] == nil {
-			seat = 0
-		} else if !p.Host {
-			for i := 1; i < 4; i++ {
-				if st.Slots[i] == nil {
-					seat = i
-					break
-				}
-			}
-		}
-	}
-	if seat < 0 {
-		return false
-	}
-	if seat == 0 && len(p.Frame) > 0 {
-		st.Frame = p.Frame
-	}
-	p.Frame = ""
-	p.seen = now
-	for i, m := range []int{15, 15, 7, 1, 1, 3} {
-		p.Load[i] = max(0, min(p.Load[i], m))
-	}
-	p.X = max(-1, min(480, p.X))
-	p.Y = max(-1, min(720, p.Y))
-	st.Slots[seat] = &p
-	return true
-}
-
+// The loop of a room: one steady beat. Each round reads everything that
+// waits and tells everyone at most once. Between two rounds the worker
+// sleeps by itself, which asks nothing of the server.
+//
 //go:wasmexport squad
 func squad() int32 {
 	if readTold().Room == "" {
 		return output(false)
 	}
-	st := roomState{}
-	last := int64(0)
-	dirty := false
+	now := time.Now().UnixMilli()
+	st := roomState{Born: now, since: now}
+	st.career = func(person string, want [7]int) ([7]int, bool) {
+		book, err := openLogbook(person)
+		if err != nil {
+			return want, false
+		}
+		return readCareer(book.Doc).fit(want), true
+	}
+	last, next := int64(0), now
 	for {
-		wait := 350
-		if dirty {
-			wait = 25
+		// On the ground the first message starts a round.
+		wait, news := 0, false
+		if st.phase == onGround {
+			wait = 350
 		}
-		n, err := roomNext(wait)
-		if err != nil || n.Stop {
-			return output(true)
-		}
-		now := time.Now().UnixMilli()
-		for i, p := range st.Slots {
-			if p != nil && now-p.seen > 9500 {
-				st.Slots[i] = nil
-				dirty = true
-				if i == 0 {
-					st.Frame = ""
+		for {
+			heard := roomHeard{}
+			err := roomAsk(leafenRoomNext, map[string]any{"waitMs": wait}, &heard)
+			st.Calls++
+			if err != nil || heard.Stop {
+				return output(true)
+			}
+			now = time.Now().UnixMilli()
+			for i, s := range heard.Messages {
+				if i < len(heard.Senders) && st.accept(heard.Senders[i].Person, heard.Senders[i].Guest, s, now) {
+					news = true
 				}
 			}
-		}
-		for i, s := range n.Messages {
-			if i < len(n.Senders) && st.accept(n.Senders[i], s, now) {
-				dirty = true
+			if len(heard.Messages) < batch {
+				break
 			}
+			wait = 0
 		}
-		if (dirty && now-last >= 24) || now-last >= 1200 {
+		if st.lost(now) {
+			news = true
+		}
+		st.Rest = st.tired(now)
+		if news || st.Rest || st.phase != onGround || now-last >= 1200 {
+			st.Calls++
 			data, _ := json.Marshal(st)
-			if roomSend(string(data)) != nil {
+			if roomAsk(leafenRoomSend, map[string]any{"message": string(data)}, &struct{}{}) != nil {
 				return output(false)
 			}
 			last = now
-			dirty = false
-			st.Frame = ""
+			if st.phase != onGround {
+				st.Frame = ""
+			}
 		}
+		if st.Rest {
+			return output(true)
+		}
+		next = max(next+beat(st.phase), now)
+		time.Sleep(time.Duration(next-now) * time.Millisecond)
 	}
 }

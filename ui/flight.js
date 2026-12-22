@@ -21,6 +21,24 @@ let guest = false,
   lastFrame = 0,
   lastMsg = 0,
   joinedAt = 0;
+// The room on the server beats steadily and now and then starts over. Then it
+// is silent for some seconds and has forgotten everyone: the flight waits,
+// every screen names the seat it had, and it goes on.
+let born = 0,
+  resting = false,
+  gatherUntil = 0,
+  back = [],
+  seated = false,
+  beaten = false,
+  held = false,
+  waited = false,
+  holdFrom = 0,
+  sentKey = "";
+// The leader stops soon, so that nobody misses a part of the flight and no
+// screen jumps. A busy server may be late by a second: the message only comes
+// when it lasts longer.
+const SILENT = 300,
+  LASTS = 1000;
 const framed = parent !== window,
   uid = () =>
     Array.from(crypto.getRandomValues(new Uint8Array(8)), (x) =>
@@ -28,14 +46,29 @@ const framed = parent !== window,
     ).join(""),
   id = uid();
 function control() {
-  return { keys, x: drag ? round(drag.x) : -1, y: drag ? round(drag.y) : -1, ult };
+  return {
+    keys,
+    x: drag ? round(drag.x) : -1,
+    y: drag ? round(drag.y) : -1,
+    ult,
+    pick: cockpit.code,
+  };
 }
+const aloft = () => !!game && !game.end;
+// Whether the flight of a squadron stands still right now.
+function onHold(now) {
+  if (!conn || !aloft()) return false;
+  if (resting || now - lastMsg > SILENT) return true;
+  return host ? now < gatherUntil && game.players.some((p) => !back[p.s]) : held;
+}
+// Outside a flight the room may start over too: in the lobby, on the map.
+const roomQuiet = (now) => !!conn && born > 0 && !aloft() && (resting || now - lastMsg > 1.5 * LASTS);
 function resetInput() {
   keys = 0;
   drag = null;
 }
 function skill() {
-  if (mode !== "play") return;
+  if (mode !== "play" || game.draft) return;
   let p = game.players.find((p) => p.s === mine);
   if (!p?.hp) return;
   if (p.u < 100) {
@@ -63,12 +96,21 @@ const keymap = {
   ShiftRight: 16,
 };
 addEventListener("keydown", (e) => {
+  if (!$("reveal").hidden) {
+    if (["Escape", "Enter", "Space"].includes(e.code) && !e.repeat) {
+      e.preventDefault();
+      if (e.code === "Escape") closeReveal();
+      else revealNext();
+    }
+    return;
+  }
   if (e.code === "Escape" && !e.repeat) {
     if (mode === "play") pauseMenu();
     else panel.querySelector(".square")?.click();
     return;
   }
   if (mode !== "play") return;
+  if (cockpit.key(e)) return e.preventDefault();
   if (keymap[e.code]) {
     e.preventDefault();
     keys |= keymap[e.code];
@@ -81,7 +123,7 @@ addEventListener("keydown", (e) => {
 addEventListener("keyup", (e) => (keys &= ~(keymap[e.code] || 0)));
 addEventListener("blur", () => {
   resetInput();
-  if (mode === "play" && !conn) pauseMenu();
+  if (mode === "play" && !conn && !game?.end) pauseMenu();
 });
 const surface = $("field");
 surface.onpointerdown = (e) => {
@@ -102,39 +144,56 @@ surface.onpointermove = (e) => {
 surface.onlostpointercapture = (e) => {
   if (drag?.id === e.pointerId) drag = null;
 };
-function launch() {
+// Reads the seed of a flight from the device, so no two are alike.
+const newSeed = () => crypto.getRandomValues(new Int32Array(1))[0];
+let entered = 0,
+  roused = false;
+// Only what is open takes off, whatever a screen left behind.
+const flightLoad = () => fitLoadout(logbook.career, loadout);
+function launch(aid = false) {
   if (
     conn &&
     (!host ||
       !slots[0] ||
       slots.filter(Boolean).length < 2 ||
-      slots.some((p, i) => p && i && !p.ready))
+      slots.some((p, i) => p && (p.build !== BUILD || (i && !p.ready))))
   )
     return;
-  game = world(stage);
+  if (!mayFly(logbook.career, stage, level)) return mapsMenu();
+  const { own } = view(logbook.career);
+  loadout = flightLoad();
+  helped = aid && !conn;
+  game = world(stage, false, newSeed());
   mine = 0;
   runID = uid();
   game.team = [];
-  const people = conn ? slots : [{ load: loadout, id, ult }];
+  const people = conn ? slots : [{ load: loadout, id, ult, pool: poolText(own.modules) }];
   let pos = 0;
   people.forEach((s, i) => {
     if (!s) return;
     let p = pilot(i, s.load);
-    if (level === 0) {
-      p.hp += 2;
-      p.max += 2;
+    p.pool = readPool(s.pool);
+    p.bonus = (level === 0 && stage !== ENDLESS ? 2 : 0) + (helped ? 3 : 0);
+    if (helped) {
+      p.help = 0.25;
+      p.guard = 1;
     }
+    refit(p);
+    p.hp = p.max;
     p.x = (480 * ++pos) / (people.filter(Boolean).length + 1);
     p.ult = s.ult;
     game.players.push(p);
     game.team[i] = s.id;
   });
+  if (!conn) keep();
   enter();
   send();
 }
 function enter() {
   boards.close();
+  closeReveal();
   resetInput();
+  cockpit.clear();
   theme = -1;
   heard.clear();
   mode = "play";
@@ -142,20 +201,46 @@ function enter() {
   $("tools").hidden = $("home").hidden = panel.hidden = true;
   $("field").hidden = false;
   document.activeElement?.blur();
-  hudKey = "";
-  lastFrame = performance.now();
+  hudKey = kitKey = "";
+  roused = false;
+  entered = lastFrame = performance.now();
 }
-let hudKey = "";
+// Solo flights wait for the pictures of their stage, but never for long.
+function holding(now) {
+  const wait = game && !conn && game.t < 2 && now - entered < 9000 && !stagecraft.ready(game.map);
+  $("loading").hidden = !wait;
+  return wait;
+}
+// The modules on board, as a strip beside the field or below it on phones.
+function kit(p) {
+  const key = p.mods.join() + "/" + language;
+  if (key === kitKey) return;
+  const news = kitKey && key !== kitKey;
+  kitKey = key;
+  const sets = p.sets.flatMap((v, f) => (v ? [`<span class="hot">${pic(signs.family + f, "tiny")}${v * 2}</span>`] : []));
+  const strip = p.mods
+    .map((i, n) => `<span class="slot ${news && n === p.mods.length - 1 ? "new" : ""}" title="${L(modules[i][0])}">${pic(i)}</span>`)
+    .join("");
+  const fused = p.fuse
+      .map((i) => `<b title="${fusionName(i)}">✦ ${fusionNamed() ? fusionName(i) : pic(fusions[i][0], "tiny") + pic(fusions[i][1], "tiny")}</b>`)
+      .join("");
+  document.querySelectorAll(".kit").forEach((v) => (v.innerHTML = `<div class="strip">${strip}</div><div class="sets">${sets.join("")}</div><div class="fused">${fused}</div>`));
+}
 function hud(g, p) {
   if (!p) return;
-  let key = [p.u >= 100, p.hp, p.m, p.b, !!p.over, ...g.players.map((q) => q.hp)].join();
+  kit(p);
+  document.querySelectorAll(".echo i").forEach((v) => (v.style.width = clamp(p.res, 0, 100) + "%"));
+  let key = [p.u >= 100, p.hp, p.m, p.b, !!p.over, p.sounded, ...g.players.map((q) => q.hp)].join();
   if (key === hudKey) return;
   hudKey = key;
+  kitKey = "";
   $("skill").innerHTML = icon("bolt");
   $("skill").classList.toggle("hot", p.u >= 100);
   $("skill").setAttribute("aria-label", L("궁극기"));
-  const combo = links[pair(p.l)],
-    active = power(p) >= 4 && support(p) >= 4;
+  const pairId = pairOf(p.l),
+    known = p.sounded || hexHas(logbook.career.p, pairId),
+    active = power(p) >= 4 && support(p) >= 4,
+    kitBox = `<div class="kit"></div>`;
   $("compact").innerHTML =
     "<b>" +
     ships[p.l[5]][0] +
@@ -168,34 +253,24 @@ function hud(g, p) {
     "　" +
     (p.u >= 100 ? L("준비 완료") : L("충전 중")) +
     "</span>";
-  $("roster").innerHTML = g.players
-    .map(
-      (q) =>
-        '<div style="color:' +
-        colors[q.s] +
-        '">' +
-        (q.s + 1) +
-        "P　" +
-        (q.hp ? "♥ " + q.hp : L("구조 대기")) +
-        "</div>",
-    )
-    .join("");
+  $("roster").innerHTML =
+    kitBox +
+    (g.players.length > 1
+      ? g.players
+          .map(
+            (q) =>
+              `<div style="color:${colors[q.s]}">${q.s + 1}P　${q.hp ? "♥ " + q.hp : L("구조 대기")}</div>`,
+          )
+          .join("")
+      : "");
   $("sidebar").innerHTML =
-    "<em>MISSION　" +
-    pad(g.map + 1) +
-    "　/　" +
-    calls[g.map] +
-    "</em><h2>" +
-    stages[g.map][0] +
-    "</h2><p>" +
-    stages[g.map][2] +
-    "</p><hr>" +
+    `<em>MISSION　${g.endless ? "∞" : pad(g.map + 1)}　/　${calls[g.map]}</em><h2>${g.endless ? L(stages[10][0]) : stages[g.map][0]}</h2>` +
     arsenal
       .map((a, i) => {
         let lv = i ? support(p) : power(p),
           w = a[p.l[i]];
         return (
-          '<div class="stat"><canvas width="100" height="86"></canvas><div><em>' +
+          `<div class="stat">${gear(i, p.l[i])}<div><em>` +
           labels[i] +
           (i === 2 ? "" : "　LV. " + lv) +
           '</em><h2 style="color:' +
@@ -214,27 +289,17 @@ function hud(g, p) {
         );
       })
       .join("") +
-    '<br><div class="pass"><b>✦ ' +
-    combo[0] +
-    "</b><p>" +
-    (active ? combo[1] : L("주·보조무기 모두 Lv.4에 개방")) +
-    "</p></div>";
-  $("sidebar")
-    .querySelectorAll("canvas")
-    .forEach((v, i) => {
-      let c = v.getContext("2d");
-      ordnance.badge(c, i, p.l[i]);
-    });
+    `<div class="pass ${active ? "on" : ""}"><b>◈ ${known ? pairName(pairId) : L("공명")}</b>${active ? `<span class="echo"><i></i></span>` : `<p>${L("주·보조무기 모두 Lv.4에 개방")}</p>`}</div>` +
+    `<em>${L("모듈")}</em>` +
+    kitBox;
   $("team").innerHTML =
     "<em>SQUADRON　/　" +
     g.players.length +
-    "P</em><br><br>" +
+    "P</em>" +
     g.players
       .map(
         (q) =>
-          '<div class="stat"><canvas width="100" height="100"></canvas><div><h2 style="color:' +
-          colors[q.s] +
-          '">' +
+          `<div class="stat">${plane(q.l[5], q.l[6])}<div><h2 style="color:${colors[q.s]}">` +
           (q.s + 1) +
           "P　" +
           ships[q.l[5]][0] +
@@ -244,123 +309,51 @@ function hud(g, p) {
           "</p></div></div>",
       )
       .join("") +
-    `<hr><p>${L("이동　방향키 / WASD")}<br>${L("정밀 이동　Shift")}<br>${L("메뉴　Esc")}</p><hr><p>` +
+    (g.endless
+      ? ""
+      : `<hr><em>${L("메달")}</em><ul class="tasks small">${feats[g.map].map((f, j) => `<li>${pic(signs.feat + j)}${featText(f)}</li>`).join("")}</ul>`) +
+    `<hr><p>${L("이동　방향키 / WASD")}<br>${L("정밀 이동　Shift")}<br>${L("메뉴　Esc")}</p>` +
     (g.players.length > 1
-      ? `${L("구조　동료 곁에 1.5초 머물기")}<br>${L("합동기　4초 내 궁극기 연결")}`
-      : `${L("주무기 P　보조무기 S")}<br>${L("궁극기 X　내구도 +")}`) +
-    "</p>";
-  $("team")
-    .querySelectorAll("canvas")
-    .forEach((v, i) => craft(v.getContext("2d"), g.players[i].l[5], 50, 50, 98));
+      ? `<hr><p>${L("구조　동료 곁에 1.5초 머물기")}<br>${L("합동기　4초 내 궁극기 연결")}</p>`
+      : "");
+  dress($("sidebar"));
+  dress($("team"));
+  kit(p);
 }
-// Quantize only flight visuals. The host retains full-precision collisions.
-function encodeShots(list) {
-  const a = new Uint8Array(list.length * 10),
-    v = new DataView(a.buffer);
-  for (let i = 0; i < list.length; i++) {
-    let b = list[i],
-      o = i * 10;
-    v.setInt16(o, round(b.x));
-    v.setInt16(o + 2, round(b.y));
-    v.setInt8(o + 4, round(b.vx * 6));
-    v.setInt8(o + 5, round(b.vy * 6));
-    a[o + 6] = b.k;
-    a[o + 7] = b.r;
-    a[o + 8] = b.a;
-    a[o + 9] = (b.o || 0) + (b.rocket ? 4 : 0) + 8 * (b.zone || 0);
-  }
-  return btoa(String.fromCharCode(...a));
-}
-function decodeShots(s, bad = false) {
-  const a = Uint8Array.from(atob(s), (x) => x.charCodeAt(0)),
-    v = new DataView(a.buffer),
-    res = [];
-  for (let i = 0; i < a.length; i += 10) {
-    let z = a[i + 9];
-    res.push({
-      x: v.getInt16(i),
-      y: v.getInt16(i + 2),
-      vx: v.getInt8(i + 4) / 6,
-      vy: v.getInt8(i + 5) / 6,
-      k: a[i + 6],
-      r: a[i + 7],
-      a: a[i + 8],
-      o: bad ? undefined : z % 4,
-      rocket: z & 4,
-      zone: z >> 3,
-    });
-  }
-  return res;
-}
-function pack(g) {
-  const { shots, bad, enemies, fx, ...rest } = g;
-  const rows = fx
-    .slice(-60)
-    .map((f) => [
-      f.i,
-      f.k,
-      round(f.x),
-      round(f.y),
-      f.c,
-      round(f.r),
-      f.d,
-      f.a,
-      round(f.x2),
-      round(f.y2),
-    ]);
-  return {
-    ...rest,
-    fx: rows,
-    shots: encodeShots(shots.slice(-1740)),
-    bad: encodeShots(bad),
-    enemies: enemies.map((e) => [
-      e.i,
-      round(e.x),
-      round(e.y),
-      e.k,
-      e.r,
-      Math.ceil(e.hp),
-      e.max,
-      e.ice,
-      e.hit,
-      e.v,
-      e.phase,
-      e.wing,
-      e.module,
-      e.guard,
-    ]),
-  };
-}
-function unpack(g) {
-  g.shots = decodeShots(g.shots);
-  g.bad = decodeShots(g.bad, true);
-  g.fx = g.fx.map(([i, k, x, y, c, r, d, a, x2, y2]) => ({ i, k, x, y, c, r, d, a, x2, y2 }));
-  g.enemies = g.enemies.map(
-    ([i, x, y, k, r, hp, max, ice, hit, v, phase, wing, module, guard]) => ({
-      i,
-      x,
-      y,
-      k,
-      r,
-      hp,
-      max,
-      ice,
-      hit,
-      v,
-      phase,
-      wing,
-      module,
-      guard,
-    }),
-  );
-  return g;
-}
+let ownPool = ["", ""];
 function send() {
   if (!conn) return;
-  let msg = { id, host, ready, load: loadout, ...control() };
-  if (host) msg.frame = JSON.stringify({ stage, level, runID, g: game && pack(game) });
-  conn.send(JSON.stringify(msg));
-  lastNet = performance.now();
+  // The pool only changes when something opened.
+  if (ownPool[0] !== logbook.career) ownPool = [logbook.career, poolText(view(logbook.career).own.modules)];
+  const now = performance.now(),
+    c = control();
+  sentKey = Object.values(c).join();
+  let msg = { id, host, ready, load: flightLoad(), pool: ownPool[1], build: BUILD, seat: host ? 1 : seated ? mine + 1 : 0, ...c };
+  if (host) {
+    msg.phase = !aloft() ? 0 : game.draft ? 2 : 1;
+    const hold = msg.phase && onHold(now) ? 1 : 0,
+      full = (most) => {
+      msg.frame = JSON.stringify({ build: BUILD, stage, level, runID, hold, g: game && pack(game, most) });
+      return JSON.stringify(msg);
+    };
+    let text = full(1740);
+    // The room takes 50,000 characters. Give up the oldest shots first.
+    for (const most of [900, 400, 120]) if (text.length > 48500) text = full(most);
+    conn.send(text);
+  } else conn.send(JSON.stringify(msg));
+  lastNet = now;
+  beaten = false;
+}
+// When a screen speaks: in a flight right after the room did, so that every
+// beat finds exactly one new picture. Pressed keys go out sooner.
+function speak(now) {
+  if (!conn) return;
+  const quiet = now - lastNet;
+  if (now - lastMsg > 3 * SILENT || resting) return void (quiet > 500 && send());
+  if (!aloft()) return void (quiet > 450 && send());
+  if (host) return void ((beaten || quiet > 75) && send());
+  const changed = Object.values(control()).join() !== sentKey;
+  if ((changed && (beaten || quiet > 45)) || quiet > 200) send();
 }
 function receive(str) {
   let data;
@@ -369,22 +362,41 @@ function receive(str) {
   } catch {
     return;
   }
-  if (!data?.slots) return;
+  if (!Array.isArray(data?.slots)) return;
   lastMsg = performance.now();
-  slots = data.slots;
+  const run = whole(data.born, 1e15);
+  if (run !== born) {
+    if (born) gatherUntil = lastMsg + 4000;
+    born = run;
+  }
+  resting = data.rest === true;
+  beaten = true;
+  const before = slots;
+  slots = Array.from({ length: 4 }, (_, i) => readSeat(data.slots[i]));
+  back = slots.map((q) => !!q);
+  if (lastMsg < gatherUntil) slots = slots.map((q, i) => q || before[i]);
   let slot = slots.findIndex((q) => q?.id === id);
   if (slot < 0) return;
   mine = slot;
+  seated = true;
   if (mode === "connecting") lobby();
   if (!host && data.frame) {
-    let f = JSON.parse(data.frame);
-    stage = f.stage;
-    level = f.level;
-    remotePlaying = !!f.g;
-    if (f.g && f.g.team[mine] === id) {
+    let f, next;
+    try {
+      f = JSON.parse(data.frame);
+      if (f.build === BUILD && f.g) next = unpack(f.g);
+    } catch {
+      return;
+    }
+    // Another version: the lobby says so, and nothing of the frame is used.
+    if (f.build !== BUILD) return refreshLobby();
+    stage = whole(f.stage, ENDLESS);
+    level = whole(f.level, 3);
+    remotePlaying = !!next;
+    held = !!f.hold;
+    if (next && next.team[mine] === id && next.players.length) {
       let start = runID !== f.runID || !game;
-      runID = f.runID;
-      const next = unpack(f.g);
+      runID = String(f.runID).slice(0, 16);
       if (!start) ordnance.reconnect(game, next);
       game = next;
       if (start) enter();
@@ -416,8 +428,9 @@ function disconnect() {
   link = "";
   ready = false;
   slots = Array(4).fill(null);
-  mine = 0;
-  remotePlaying = false;
+  mine = born = gatherUntil = 0;
+  remotePlaying = seated = resting = held = waited = false;
+  $("hold").hidden = true;
   resetInput();
 }
 async function connect(name, leader) {
@@ -484,41 +497,86 @@ async function invite() {
       );
   }
 }
+// The career arrives a moment after the title. Until then a fresh one flies.
+logbook.on((why) => {
+  if (why === "kept") return keeping();
+  const d = logbook.career;
+  if (why === "open") {
+    loadout = [...d.l];
+    level = d.o.level ?? 1;
+    if (d.o.mute) sound = false;
+    if (d.o.lang && !manualLanguage) {
+      manualLanguage = true;
+      selectLanguage(d.o.lang).then(refreshScreen);
+    }
+  }
+  refreshScreen();
+});
+function refreshScreen() {
+  if (mode === "home") renderTitle(guest);
+  else if (mode === "archive") archive();
+  else if (mode === "maps") mapsMenu();
+}
+// Called by the language picker.
+function rememberLanguage(code) {
+  const d = structuredClone(logbook.career);
+  d.o.lang = code;
+  logbook.put(d, true);
+}
+gallery.need("icons");
+document.documentElement.style.setProperty("--icons", `url("${gallery.source("icons")}")`);
 renderTitle(false);
 if (framed)
   leaf.context.then((c) => {
-    if (!manualLanguage && mode === "home") {
-      selectLanguage(c.language || "en");
-      renderTitle(false);
-    }
+    if (!manualLanguage && mode === "home") selectLanguage(c.language || "en").then(refreshScreen);
     if (c.guest) {
       guest = true;
       guestRoom = c.room;
       home();
-      connect(c.room, false);
+      connect(c.room, false).then(() => conn && toast(L("게스트의 기록은 이번 방문 동안만 남습니다.")));
     }
   });
-addEventListener("pagehide", disconnect);
+logbook.open();
+addEventListener("pagehide", () => {
+  logbook.flush();
+  disconnect();
+});
 setInterval(() => {
   if (!conn) return;
   let now = performance.now();
-  if (now - lastMsg > 14500 || (now - joinedAt > 8500 && mode === "connecting")) {
+  if (now - lastMsg > 26000 || (now - joinedAt > 25000 && mode === "connecting")) {
     home();
     toast(L("방 연결 시간이 초과됐습니다."));
     return;
   }
-  if (now - lastNet > (game && !game.end ? (host ? 61 : 48) : 450)) send();
+  // The picture loop speaks. This is for a window nobody looks at.
+  if (now - drawnAt > 60) speak(now);
 }, 16);
 let prev = 0,
-  acc = 0;
+  acc = 0,
+  drawnAt = 0;
 function frame(now) {
   let dt = Math.min(100, now - prev);
-  prev = now;
+  prev = drawnAt = now;
   acc += dt;
+  const hold = onHold(now),
+    wait = holding(now) || (hold && host);
+  if (!hold) holdFrom = now;
+  const lasting = hold ? resting || now - holdFrom > LASTS : roomQuiet(now);
+  if (lasting !== waited && (lasting || !hold)) {
+    waited = lasting;
+    $("hold").hidden = !lasting;
+    $("hold").innerHTML = `<i></i>${L("잠깐만요. 곧 이어서 날아갑니다.")}`;
+    // Nobody is hit in the moment it goes on.
+    if (!lasting && host && aloft()) for (const p of game.players) p.inv = Math.max(p.inv, 90);
+  }
+  // Over the fight, or over the page that covers it.
+  const over = aloft() ? $("arena") : document.body;
+  if (waited && $("hold").parentNode !== over) over.insertBefore($("hold"), aloft() ? $("draft") : $("toast"));
   while (acc >= 1000 / 60) {
     acc -= 1000 / 60;
     if (rangeGame) preview(rangeCtx, rangeGame);
-    if (game && (mode === "play" || (mode === "pause" && conn)) && !game.end) {
+    if (game && !wait && (mode === "play" || (mode === "pause" && conn)) && !game.end) {
       if (host || !conn) {
         let controls = slots.slice();
         controls[0] = control();
@@ -527,7 +585,7 @@ function frame(now) {
             (p) => p.s === 0 || slots[p.s]?.id === game.team[p.s],
           );
         step(game, controls);
-      } else if (now - lastFrame < 70) {
+      } else if (now - lastFrame < 130 && !game.draft && !hold) {
         for (let b of [...game.shots, ...game.bad]) {
           if (b.k === 2 && b.a >= 54 && b.a < 95 && b.o == null) continue;
           b.x += b.vx;
@@ -542,14 +600,23 @@ function frame(now) {
       }
     }
   }
+  speak(now);
   if (game && (mode === "play" || mode === "pause")) {
     let p = game.players.find((p) => p.s === mine);
     paint(game, mine);
     hud(game, p);
+    if (p) cockpit.frame(game, p, mine);
     if (mode === "play" || conn) soundtrack(game, p);
+    if (game.boss && !roused) {
+      // The server may have gone to sleep during the flight.
+      roused = true;
+      logbook.rouse();
+    }
+    if (game.win && settled !== runID) closeFlight();
     if (game.end) {
-      cadence(game.end > 0);
+      cadence(game.end > 0 || game.endless);
       if (host) send();
+      cockpit.clear();
       results();
     }
   }
