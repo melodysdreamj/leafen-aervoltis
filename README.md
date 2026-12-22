@@ -91,6 +91,10 @@ leafen app build . -o ../aervoltis-3.0.0.zip
 
 The build compiles `worker/` to WebAssembly. The browser loads the JavaScript, CSS and art directly from `ui/`. No asset server or JavaScript build step is needed. Release signing is separate. A local build does not carry the publisher's signature.
 
+### Release
+
+Put the version and `changes` in `leafen-service-app.json` on `main`, then push its tag, such as `v1.2.3`. GitHub Actions ([release.yml](.github/workflows/release.yml)) checks and builds the tag, waits for a person to approve the signing, signs the package and publishes the release with its SHA-256, the one-page game and the pictures in `screenshots/`. The key is a secret of the `release` environment, which only the approved job can read. Run by hand, the workflow is a trial: it does all but the signing with the real key and the release.
+
 ## Permissions and licensing
 
 Fullscreen is used by the display button. Clipboard write copies an invitation after a user action. The worker relays room input and game state through Leafen and saves careers and scores in the app’s own database. There are no ad or analytics services.
