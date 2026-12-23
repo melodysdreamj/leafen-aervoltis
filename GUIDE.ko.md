@@ -6,7 +6,7 @@
 
 브라우저에서 dist/Aervoltis.html을 열면 설치 없이 혼자 플레이할 수 있습니다. ui/index.html을 바로 열어도 되지만, 이때는 브라우저 제한 때문에 간단한 그래픽으로 나옵니다. 협동은 리펜용 ZIP에 포함된 방 워커가 필요합니다.
 
-1. 리펜 서버(0.10.1 이상)의 관리자가 앱 추가 화면에서 파일 설치를 선택하고 aervoltis-3.0.0.zip을 엽니다. 압축은 풀지 않습니다. 이미 설치한 경우 기존 앱을 업데이트합니다.
+1. 리펜 서버(0.10.1 이상)의 관리자가 앱 추가 화면에서 파일 설치를 선택하고 aervoltis-3.1.0.zip을 엽니다. 압축은 풀지 않습니다. 이미 설치한 경우 기존 앱을 업데이트합니다.
 2. 서버 관리 → 앱 → 에어볼티스의 외부 연결 설정에서 링크를 통한 게스트 초대를 허용합니다. 설치 시 리펜이 요청하는 브라우저 기능은 전체 화면과 클립보드 쓰기입니다.
 3. 방장은 협동 출격 → 방 만들기 → 초대 링크 만들기를 선택합니다. 같은 링크를 친구 3명까지 공유할 수 있습니다. 링크는 2시간 유효합니다. 주소가 localhost나 127.0.0.1이면 다른 컴퓨터에서는 접속할 수 없습니다. 모든 참가자가 접근할 수 있는 리펜 서버 주소로 게임을 엽니다.
 4. 같은 서버의 멤버는 8자리 방 코드로도 참가할 수 있습니다. 편대장이 전장과 난이도를 고르고 팀원들이 무장 변경을 마친 뒤 준비 완료를 누르면 출격합니다.
@@ -87,4 +87,4 @@
 - 그림은 `ui/art/`의 WebP 파일입니다. 번역은 `locales/`를 고친 뒤 `node tools/locales.cjs`로 만듭니다. 단독 HTML은 `node tools/standalone.cjs`로 만듭니다.
 - 검사는 `node tools/check-rules.cjs`, `node tools/check-combos.cjs`, `node tools/check-worker.cjs <go 경로>`입니다. 난이도는 `node tools/balance.cjs stages 40`, 무기 짝의 균형은 `node tools/balance.cjs pairs 8 average`로 잽니다. Node 24가 필요합니다.
 - `worker/squad.go`와 `room.go`는 자리 배정과 실시간 메시지, `career.go`는 진행 저장, `loadout.go`는 장비와 점수가 올바른 값인지 확인, `ranking.go`는 순위를 처리합니다. 리펜 SDK에서 가져온 `worker/host.go`와 `ui/bridge.js`에는 Apache 2.0 라이선스를 적용합니다. 자세한 내용은 NOTICE를 확인하세요.
-- Go 1.27.5와 리펜 CLI 0.10.2를 설치하고 저장소 루트에서 `leafen app build . -o ../aervoltis-3.0.0.zip`을 실행합니다. 서명용 개인 키는 배포하지 않습니다.
+- Go 1.27.5와 리펜 CLI 0.10.2를 설치하고 저장소 루트에서 `leafen app build . -o ../aervoltis-3.1.0.zip`을 실행합니다. 서명용 개인 키는 배포하지 않습니다.

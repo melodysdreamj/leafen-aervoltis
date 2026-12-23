@@ -28,7 +28,7 @@ In a squad, stay in the rescue circle for 1.5 seconds to revive a teammate. Trig
 
 Open `dist/Aervoltis.html` for solo play with full graphics. `ui/index.html` also runs from disk, with simpler graphics, because browsers do not let such a page use picture files in WebGL. Use arrows, WASD or drag to move. Hold Shift for fine movement. Firing is automatic. Press X, Space or the lightning button for your ultimate, and 1, 2 or 3 to take a module, or click or tap it. Escape pauses solo play and opens the co-op menu while the battle continues.
 
-For co-op, an administrator installs the signed `aervoltis-3.0.0.zip` release on a Leafen server, version 0.10.1 or later. Choose Co-op and create a room. Server members can enter the eight-character room code. To invite up to three guests, enable guest links for this app and share the link from the lobby. Guests need to be able to reach the server. Links expire in two hours.
+For co-op, an administrator installs the signed `aervoltis-3.1.0.zip` release on a Leafen server, version 0.10.1 or later. Choose Co-op and create a room. Server members can enter the eight-character room code. To invite up to three guests, enable guest links for this app and share the link from the lobby. Guests need to be able to reach the server. Links expire in two hours.
 
 The host simulates combat and needs to keep the game open. A pilot who joins mid-flight can play the next mission. Everyone brings the fighter and weapons they like and chooses their own module during a short countdown.
 
@@ -86,7 +86,7 @@ These need Node 24. `check-worker.cjs` also needs Go.
 Use the Leafen 0.10.2 CLI and Go 1.27.5. From this repository's root, with Go on the path, run
 
 ```sh
-leafen app build . -o ../aervoltis-3.0.0.zip
+leafen app build . -o ../aervoltis-3.1.0.zip
 ```
 
 The build compiles `worker/` to WebAssembly. The browser loads the JavaScript, CSS and art directly from `ui/`. No asset server or JavaScript build step is needed. Release signing is separate. A local build does not carry the publisher's signature.
