@@ -61,7 +61,6 @@ const logbook = (() => {
     // Our own write whose answer got lost is not news.
     career = text && (text === sent || tried.includes(text)) ? career : joinCareers(base, career, theirs);
     base = theirs;
-    career.l = fitLoadout(career, career.l);
   }
   const shelf = {
     async read() {

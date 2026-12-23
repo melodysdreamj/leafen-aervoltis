@@ -256,7 +256,6 @@ function pilot(s, l) {
     hurt: 0,
     rage: 0,
     dance: 0,
-    pool: null,
     reroll: 1,
   };
   refit(p);

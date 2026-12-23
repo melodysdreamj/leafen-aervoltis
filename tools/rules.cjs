@@ -12,7 +12,7 @@ const text = files
 const names = [
   ...new Set([...text.matchAll(/^(?:const|let|function)\s+(\w+)/gm)].map((m) => m[1])),
   // The second name of a shared declaration.
-  ...["levelOpen", "branchOpen", "flying", "armoured", "midHull"].filter((n) => new RegExp("^  " + n + " =", "m").test(text)),
+  ...["flying", "armoured", "midHull"].filter((n) => new RegExp("^  " + n + " =", "m").test(text)),
 ];
 const api = vm.runInThisContext(
   "(() => {\n" + text + "\nreturn { " + names.join(", ") +
@@ -171,7 +171,6 @@ function fly({ map = 0, difficulty = 1, seed = 1, crew = [], limit = 60 * 60 * 1
   const bots = [];
   crew.forEach((c, s) => {
     const p = api.pilot(s, c.load || [0, 0, 0, 0, 0, 0, 0]);
-    p.pool = c.pool || null;
     p.bonus = (difficulty === 0 ? 2 : 0) + (c.bonus || 0);
     p.help = c.help || 0;
     p.reroll = c.reroll ?? 1;

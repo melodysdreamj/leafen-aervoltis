@@ -6,13 +6,13 @@ A vertical arcade shooter for one to four pilots on [Leafen](https://github.com/
 
 ## Fly the campaign
 
-Ten stages open one after the other, and each brings an enemy or a hazard of its own. A flight takes two to four minutes, with waves, a mid-boss and a boss. Every stage has three medals: win it, do its feat, show some skill.
+There are ten stages, and each brings an enemy or a hazard of its own. A flight takes two to four minutes, with waves, a mid-boss and a boss. Every stage has three medals: win it, do its feat, show some skill.
 
 - **Choose in flight** — Four to seven times a flight you pick one of three modules. There are 72 in eight families. Two, four or six of a family add a set effect, and 60 pairs of modules fuse into something new.
 - **Resonance** — Once both weapons reach level 4 they resonate. Each of the 256 pairs of a primary and a secondary weapon has its own effect.
-- **Unlock** — You begin with one fighter, three primary and three secondary weapons. The first win of a stage lets you choose one of three blueprints. The pilot rank rises with every flight, won or lost, and brings modules and more blueprints. Medals and feats open fighters, special weapons and paint. Anything can be tried in the practice range first, even while it is locked.
-- **Difficulty** — Rookie and Normal are open from the start. A Normal win opens Ace. Stage 10 opens a remix of every stage with one changed rule, and the endless front, which adds rules as it goes on.
-- **Collection** — Pairs, fusions, sets, modules and medals fill up as you find them, with a reward on the way.
+- **Everything is open** — Every fighter, weapon, module, paint, stage and difficulty can be chosen from the first start. Nothing has to be earned first. A new pilot finds a ready loadout and the first stage selected, and the hangar has a practice range to try everything else.
+- **Difficulty** — Each stage can be flown on Rookie, Normal or Ace, or as a remix with one changed rule. The endless front adds rules as it goes on.
+- **Collection** — Pairs, fusions, sets and medals fill up as you find them. The collection is a record of what you have seen and won. It opens nothing.
 
 ![Choosing a module](screenshots/desktop-2.jpg)
 
@@ -30,7 +30,7 @@ Open `dist/Aervoltis.html` for solo play with full graphics. `ui/index.html` als
 
 For co-op, an administrator installs the signed `aervoltis-3.0.0.zip` release on a Leafen server, version 0.10.1 or later. Choose Co-op and create a room. Server members can enter the eight-character room code. To invite up to three guests, enable guest links for this app and share the link from the lobby. Guests need to be able to reach the server. Links expire in two hours.
 
-The host simulates combat and needs to keep the game open. A pilot who joins mid-flight can play the next mission. Everyone brings their own unlocked weapons and modules and chooses their own module during a short countdown.
+The host simulates combat and needs to keep the game open. A pilot who joins mid-flight can play the next mission. Everyone brings the fighter and weapons they like and chooses their own module during a short countdown.
 
 A room runs on the server for a limited time. It starts afresh by itself in the lobby, on the results page or, on the endless front, during a choice. If that happens in the middle of a flight, the game waits for a few seconds and goes on with everyone in the same seat.
 
@@ -38,7 +38,7 @@ Use the globe on the title screen to search 58 languages by local or English nam
 
 ## Progress
 
-- **Leafen** keeps the career of each member in the app database of the server, tied to their account. It follows them to every device. Two devices that flew at the same time are joined, so nothing is lost. The record holds experience, flights and wins, medals, the best endless result, unlocked equipment, how often each weapon was flown, discoveries, play statistics, the chosen loadout, a few settings (language, sound, assistance, last mission) and a save counter.
+- **Leafen** keeps the career of each member in the app database of the server, tied to their account. It follows them to every device. Two devices that flew at the same time are joined, so nothing is lost. The record holds flights and wins, medals, the best endless result, discoveries, play statistics, the chosen loadout, a few settings (language, sound, assistance, last mission) and a save counter. A record from version 3.0.0 or earlier also keeps its experience, its unlocked equipment and how often each weapon was flown. The game no longer uses these.
 - **Standalone** keeps it in browser storage. Clearing browser data removes it.
 - **Guests** keep it for one visit.
 
@@ -48,15 +48,15 @@ A career that cannot be read any more is put aside, not deleted.
 
 Open the trophy on the title screen or the results screen. Pick the stage, difficulty and starting party size, or the endless front. The top ten show the fighter, primary weapon, support weapon and mission outcome. Equal scores share a rank.
 
-- **Seasons** — The campaign with modules and unlocks is season two. Scores from the earlier rules stay as season one and can still be read.
+- **Seasons** — The campaign with modules is season two. Scores from the earlier rules stay as season one and can still be read.
 - **Leafen** keeps one best score per member per category in this installation. A squad entry belongs to the flight leader, even if a teammate disconnects. Guests see the leader’s best rank and score at the end of the flight. Only members can browse the server boards.
 - **Standalone** keeps ten solo flights per category in browser storage. If storage is unavailable, records last until the tab closes or reloads. Clearing browser data or moving the HTML file may remove access to them.
 - **Privacy** — The app database associates a member ID with a random game callsign. Other players see the callsign and flight details. Names, guest links and account IDs stay off the leaderboard.
-- **Scoring** — Victories and defeats with a positive score count. Leaving early and hangar practice do not count. The server checks the category, the score range and that the leader has opened the stage and the equipment. The flight leader’s browser simulates combat, so treat scores as friendly competition.
+- **Scoring** — Victories and defeats with a positive score count. Leaving early and hangar practice do not count. The server checks that the category and the equipment exist and that the score is in range. The flight leader’s browser simulates combat, so treat scores as friendly competition.
 
 ## Translation files
 
-Edit the matching file in `locales/` and run `node tools/locales.cjs` to rebuild the scripts in `ui/words/`. The game loads one language at a time. Run `node tools/locales.cjs --check` to verify all 58 sets of 855 messages.
+Edit the matching file in `locales/` and run `node tools/locales.cjs` to rebuild the scripts in `ui/words/`. The game loads one language at a time. Run `node tools/locales.cjs --check` to verify all 58 sets of 815 messages.
 
 ## Graphics
 
@@ -74,12 +74,12 @@ These need Node 24. `check-worker.cjs` also needs Go.
 
 | Command | What it proves |
 | --- | --- |
-| `node tools/check-rules.cjs` | Everything can be unlocked in any order, careers join and survive, old scores stay, squadron frames are safe |
+| `node tools/check-rules.cjs` | Everything can be chosen with an empty and with an old career, careers join and survive, old scores stay, squadron frames are safe |
 | `node tools/check-combos.cjs` | Every module, fusion, set and weapon pair fires and changes the fight |
-| `node tools/check-worker.cjs <go>` | The server opens exactly what the game opens |
-| `node tools/balance.cjs stages 40` | How often three kinds of simulated pilots win each stage |
+| `node tools/check-worker.cjs <go>` | The server lets everything fly that the game has, and nothing else |
+| `node tools/balance.cjs stages 40` | How often three kinds of simulated pilots win each stage, with any equipment |
 | `node tools/balance.cjs pairs 8 average` | How often each pair of weapons wins a stage with the same modules |
-| `node tools/balance.cjs careers average` | How long a whole career takes and how far apart the unlocks are |
+| `node tools/balance.cjs stages 40 1 10 1 fresh start` | The same for newcomers with the equipment that is selected at first |
 
 ## Build from source
 

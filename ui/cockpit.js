@@ -42,7 +42,7 @@ const cockpit = (() => {
     for (const [i, other] of mine)
       if (p.mods.includes(other))
         out.push(`<span class="hot">✦ ${hexHas(d.f, i) ? fusionName(i) + " · " + fusionText(i) : L("{name}과 융합", { name: L(modules[other][0]) })}</span>`);
-    const open = mine.filter(([, other]) => !p.mods.includes(other) && (p.pool || starterModules).includes(other)).slice(0, 3);
+    const open = mine.filter(([, other]) => !p.mods.includes(other)).slice(0, 3);
     if (open.length) out.push(`<span class="soft">✦ ${open.map(([, other]) => pic(other, "tiny")).join("")}</span>`);
     return out.join("");
   }

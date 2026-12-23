@@ -61,12 +61,11 @@ func careersave() int32 {
 		Spoiled bool   `json:"spoiled"`
 	}
 	var shape struct {
-		V  int   `json:"v"`
-		XP int   `json:"xp"`
-		W  []int `json:"w"`
+		V int   `json:"v"`
+		W []int `json:"w"`
 	}
 	if json.Unmarshal(t.Input, &q) != nil || q.Rev < 0 || len(q.Doc) > careerLimit ||
-		json.Unmarshal([]byte(q.Doc), &shape) != nil || shape.V < 1 || shape.XP < 0 || len(shape.W) != 10 {
+		json.Unmarshal([]byte(q.Doc), &shape) != nil || shape.V < 1 || len(shape.W) != 10 {
 		return fail("Invalid career")
 	}
 	account := t.Person.ID

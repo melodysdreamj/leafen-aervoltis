@@ -96,14 +96,6 @@ const keymap = {
   ShiftRight: 16,
 };
 addEventListener("keydown", (e) => {
-  if (!$("reveal").hidden) {
-    if (["Escape", "Enter", "Space"].includes(e.code) && !e.repeat) {
-      e.preventDefault();
-      if (e.code === "Escape") closeReveal();
-      else revealNext();
-    }
-    return;
-  }
   if (e.code === "Escape" && !e.repeat) {
     if (mode === "play") pauseMenu();
     else panel.querySelector(".square")?.click();
@@ -148,8 +140,6 @@ surface.onlostpointercapture = (e) => {
 const newSeed = () => crypto.getRandomValues(new Int32Array(1))[0];
 let entered = 0,
   roused = false;
-// Only what is open takes off, whatever a screen left behind.
-const flightLoad = () => fitLoadout(logbook.career, loadout);
 function launch(aid = false) {
   if (
     conn &&
@@ -159,20 +149,16 @@ function launch(aid = false) {
       slots.some((p, i) => p && (p.build !== BUILD || (i && !p.ready))))
   )
     return;
-  if (!mayFly(logbook.career, stage, level)) return mapsMenu();
-  const { own } = view(logbook.career);
-  loadout = flightLoad();
   helped = aid && !conn;
   game = world(stage, false, newSeed());
   mine = 0;
   runID = uid();
   game.team = [];
-  const people = conn ? slots : [{ load: loadout, id, ult, pool: poolText(own.modules) }];
+  const people = conn ? slots : [{ load: loadout, id, ult }];
   let pos = 0;
   people.forEach((s, i) => {
     if (!s) return;
     let p = pilot(i, s.load);
-    p.pool = readPool(s.pool);
     p.bonus = (level === 0 && stage !== ENDLESS ? 2 : 0) + (helped ? 3 : 0);
     if (helped) {
       p.help = 0.25;
@@ -191,7 +177,6 @@ function launch(aid = false) {
 }
 function enter() {
   boards.close();
-  closeReveal();
   resetInput();
   cockpit.clear();
   theme = -1;
@@ -320,15 +305,12 @@ function hud(g, p) {
   dress($("team"));
   kit(p);
 }
-let ownPool = ["", ""];
 function send() {
   if (!conn) return;
-  // The pool only changes when something opened.
-  if (ownPool[0] !== logbook.career) ownPool = [logbook.career, poolText(view(logbook.career).own.modules)];
   const now = performance.now(),
     c = control();
   sentKey = Object.values(c).join();
-  let msg = { id, host, ready, load: flightLoad(), pool: ownPool[1], build: BUILD, seat: host ? 1 : seated ? mine + 1 : 0, ...c };
+  let msg = { id, host, ready, load: loadout, build: BUILD, seat: host ? 1 : seated ? mine + 1 : 0, ...c };
   if (host) {
     msg.phase = !aloft() ? 0 : game.draft ? 2 : 1;
     const hold = msg.phase && onHold(now) ? 1 : 0,
@@ -504,6 +486,7 @@ logbook.on((why) => {
   if (why === "open") {
     loadout = [...d.l];
     level = d.o.level ?? 1;
+    aim(suggested(d));
     if (d.o.mute) sound = false;
     if (d.o.lang && !manualLanguage) {
       manualLanguage = true;

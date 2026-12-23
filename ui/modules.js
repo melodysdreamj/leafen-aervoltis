@@ -543,7 +543,6 @@ function modTick(g, p) {
 }
 
 // ------------------------------------------------------------------ choices
-const starterModules = [0, 3, 9, 10, 18, 22, 28, 30, 36, 37, 39, 45, 46, 54, 55, 63, 65, 66];
 // Some modules live from fire, frost, lightning, missiles or blasts. They only
 // come up once something on board makes them: modules, main and support weapons.
 const sources = {
@@ -558,10 +557,11 @@ function fed(p, id) {
   const q = sources[needs[id]];
   return !q || q[0].some((i) => p.has.has(i)) || q[1].includes(p.l[0]) || q[2].includes(p.l[1]);
 }
-// Three cards for one pilot. Families on board and halves of fusions come up
-// more often, and a card is never shown that is already carried.
+// Three cards for one pilot, out of all modules. Families on board and halves
+// of fusions come up more often, and a card is never shown that is already
+// carried.
 function offer(g, p, lucky = 0) {
-  const pool = [...(p.pool || starterModules)].filter((id) => !p.has.has(id)),
+  const pool = modules.map((_, id) => id).filter((id) => !p.has.has(id)),
     cards = [];
   // Nothing that cannot help this pilot.
   const useless = (id) => !fed(p, id) || (id === 44 && p.l[1] === 2) || (id === 43 && p.max <= 3) || (id === 35 && p.has.has(27));

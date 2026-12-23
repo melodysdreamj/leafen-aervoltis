@@ -14,7 +14,6 @@ const paths = {
   close: "M5 5l14 14M5 19 19 5",
   next: "M4 5l7 7-7 7M12 5l7 7-7 7",
   book: "M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4ZM20 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5Z",
-  lock: "M6 11h12v9H6ZM8.500 11V8a3.500 3.500 0 0 1 7 0v3",
   link: "M9 15l6-6M6 12l-2 2a4 4 0 0 0 6 6l2-2M12 6l2-2a4 4 0 1 1 6 6l-2 2",
 };
 const icon = (k) =>
@@ -28,14 +27,11 @@ const signs = {
   win: 72,
   feat: 73,
   skill: 74,
-  blueprint: 75,
   crate: 76,
   trophy: 77,
   family: 78,
   danger: 86,
   repair: 87,
-  wings: 88,
-  paint: 92,
   book: 93,
   endless: 94,
   remix: 95,
@@ -73,45 +69,6 @@ function dress(root) {
   });
 }
 const bar = (v, cls = "") => `<span class="bar ${cls}"><i style="width:${round(clamp(v, 0, 1) * 100)}%"></i></span>`;
-const wingsOf = (rank) => signs.wings + Math.min(3, floor(rank / 12));
-
-// What a thing is called, what it does and how it looks, whatever its kind.
-function thing(kind, i) {
-  if (kind === "ships") return { name: ships[i][0], text: ships[i][4], art: plane(i), tag: L("기체") };
-  if (kind === "guns" || kind === "subs" || kind === "ults") {
-    const tab = kinds.indexOf(kind);
-    return { name: arsenal[tab][i][0], text: arsenal[tab][i][2], art: gear(tab, i), tag: labels[tab] };
-  }
-  if (kind === "modules")
-    return { name: L(modules[i][0]), text: L(modules[i][1]), art: pic(i), tag: L(families[familyOf(i)][0]) };
-  if (kind === "paints")
-    return { name: L(paints[i][0]), text: L("기체 색을 바꿀 수 있습니다."), art: pic(signs.paint), tag: L("도색") };
-  if (kind === "stage")
-    return i === ENDLESS
-      ? { name: L(stages[10][0]), text: L(stages[10][2]), art: pic(signs.endless), tag: L("새 임무") }
-      : { name: stages[i][0], text: stages[i][2], art: `<canvas class="gear still" data-still="${i}" width="180" height="132"></canvas>`, tag: L("새 스테이지") };
-  if (kind === "remix")
-    return { name: L("변주"), text: L("모든 스테이지를 새로운 규칙으로 다시 날 수 있습니다."), art: pic(signs.remix), tag: L("새 난이도") };
-  if (kind === "branchA" || kind === "branchB") {
-    const tab = kind === "branchA" ? 0 : 1,
-      w = arsenal[tab][i];
-    return { name: w[0] + " · " + w[5], text: w[6], art: gear(tab, i), tag: L("새 특화") };
-  }
-  return { name: L("파일럿 등급 {n}", { n: i }), text: "", art: pic(wingsOf(i)), tag: "" };
-}
-// How a locked thing opens: a sentence and, where it can be counted, how far.
-function lockOf(kind, i) {
-  const d = logbook.career,
-    v = view(d),
-    s = specials.find((q) => q[0] === kind && q[1] === i);
-  if (s) return { text: L(s[4], { n: s[3] }), have: Math.min(s[3], v.count[s[2]]), n: s[3] };
-  if (kind === "modules") {
-    const n = moduleOrder.indexOf(i) + 1;
-    return { text: L("파일럿 등급 {n}", { n }), have: v.rank, n };
-  }
-  return { text: L("설계도로 엽니다. 설계도는 스테이지를 처음 이길 때마다, 그리고 등급이 3 오를 때마다 한 장 받습니다.") };
-}
-const lockLine = (q) => icon("lock") + `<span>${q.text}</span>` + (q.n ? `<b dir="ltr">${q.have} / ${q.n}</b>` : "");
 
 const panel = $("panel");
 let mode = "home",
@@ -190,26 +147,22 @@ function menuButton(a, title, i, end, cl = "") {
 }
 function renderTitle(isGuest) {
   const d = logbook.career,
-    v = view(d),
-    next = nextStage(d);
+    next = suggested(d),
+    { pairs, fusions, sets, medals } = countOf(d);
   $("modes").innerHTML =
     (isGuest ? menuButton("rejoin", L("편대 다시 참가"), "team", "JOIN", "gold") : "") +
     menuButton("sortie", L("출격"), "plane", next === ENDLESS ? "∞" : pad(next + 1), isGuest ? "" : "gold") +
     (isGuest ? "" : menuButton("coop", L("협동 출격"), "team", "2–4P")) +
-    menuButton("hangar", L("격납고"), "missile", v.picks ? "+" + v.picks : "") +
-    menuButton("archive", L("수집함"), "book", v.count.pairs + v.count.fusions + v.count.sets + "");
-  const near = goals(d, 1)[0];
+    menuButton("hangar", L("격납고"), "missile", "") +
+    menuButton("archive", L("수집함"), "book", pairs + fusions + sets + "");
+  // Whoever never flew is told what a flight is about, everyone else sees how
+  // far the medals and the book have come.
   $("goal").innerHTML = !logbook.known && !logbook.trouble
     ? `<p class="fetching"><i></i>${L("기록을 불러오는 중")}</p>`
-    : v.picks
-    ? `<button class="ripe" data-a="blueprint">${pic(signs.blueprint)}<span><b>${L("설계도를 고르세요")}</b><small>${L("새 무장 셋 가운데 하나를 가질 수 있습니다.")}</small></span></button>`
-    : `<button data-a="archive">${pic(wingsOf(v.rank))}<span><b>${L("파일럿 등급 {n}", { n: v.rank })}</b>${bar(v.have / v.need)}<small>${near ? goalLine(near) : ""}</small></span></button>`;
+    : d.n
+      ? `<button data-a="shelfmedals">${pic(signs.win)}<span><b>${L("메달")} <bdi dir="ltr">${medals} / 30</bdi></b>${bar(medals / 30)}<small>${[[L("공명"), pairs, 256], [L("융합"), fusions, 60], [L("묶음"), sets, 24]].map(([name, n, all]) => `<bdi class="count">${name} <bdi dir="ltr">${n} / ${all}</bdi></bdi>`).join(" · ")}</small></span></button>`
+      : `<button data-a="help">${pic(signs.win)}<span><b>${L(newcomers[0][0])}</b><small>${L(newcomers[0][1])}</small></span></button>`;
   renderTools();
-}
-// "Next: Atlas. Destroy 60 ground sites 42 / 60"
-function goalLine(q) {
-  const name = q.kind === "rank" ? L("새 모듈") : thing(q.kind, q.i).name;
-  return `${L("다음 해금")} · <strong>${name}</strong> — ${q.kind === "rank" ? L("경험치") : L(q.text, { n: q.n })} <bdi class="count" dir="ltr">(${q.have} / ${q.n})</bdi>`;
 }
 function renderTools() {
   $("tools").innerHTML =
@@ -255,10 +208,6 @@ gallery.ready(() => {
     dress(panel);
     drawStills(panel);
     if (mode === "maps") drawBoss();
-  }
-  if (!$("reveal").hidden) {
-    dress($("reveal"));
-    drawStills($("reveal"));
   }
   hudKey = "";
   if (mode === "lobby") {
@@ -353,6 +302,11 @@ function pauseMenu() {
     "resume",
   );
 }
+// The endless front has one difficulty.
+function aim(n) {
+  stage = n;
+  if (n === ENDLESS) level = 1;
+}
 // Loadout and settings travel with the career.
 function keep(soon = true) {
   const d = structuredClone(logbook.career);
@@ -385,17 +339,6 @@ async function action(a) {
     return;
   }
   if (a.startsWith("card")) return cockpit.press(+a.slice(4));
-  if (a === "revealed") return revealNext();
-  if (a === "skipall") return closeReveal();
-  if (a.startsWith("try:")) {
-    const [, kind, i] = a.split(":"),
-      rest = waiting;
-    closeReveal();
-    tryOut(kind, +i);
-    // What has not been shown yet comes after the test flight.
-    waiting = rest;
-    return;
-  }
   if (a === "exit" || a === "home") return home();
   if (a === "abandon") return abandon();
   if (a === "help") return help();
@@ -406,12 +349,8 @@ async function action(a) {
   }
   if (a === "archive" || a.startsWith("shelf")) return archive(a.startsWith("shelf") ? a.slice(5) : null);
   if (a === "sortie") {
-    const d = logbook.career;
-    stage = d.o.stage !== undefined && d.w[d.o.stage] === 0 ? d.o.stage : nextStage(d);
-    if (!stageOpen(d, stage)) stage = nextStage(d);
-    if (stage === ENDLESS || !levelOpen(d, stage, level)) level = 1;
-    // The very first flight starts at once.
-    return d.n || guest ? mapsMenu() : launch();
+    aim(suggested(logbook.career));
+    return mapsMenu();
   }
   if (a === "maps") return mapsMenu();
   if (a === "coop") return coop();
@@ -447,44 +386,29 @@ async function action(a) {
     return;
   }
   if (a === "next") {
-    stage = Math.min(9, stage + 1);
-    if (!levelOpen(logbook.career, stage, level)) level = 1;
+    aim(Math.min(9, stage + 1));
     return launch();
-  }
-  if (a === "blueprint") return blueprintPage();
-  if (a.startsWith("take:")) {
-    const [, kind, i] = a.split(":");
-    return takePlan(kind, +i);
   }
   if (a === "hangar") {
     backTo = mode;
     ready = false;
     tab = 0;
     rangeMods = [];
-    trial = [...loadout];
     return hangar();
   }
   if (a === "done") {
     keep();
     if (backTo === "maps") mapsMenu();
     else if (backTo === "lobby") lobby();
-    else if (backTo === "blueprint") blueprintPage();
     else home();
-    if (waiting.length) revealNext();
     return;
   }
   if (a.startsWith("diff")) {
-    const n = +a.at(-1);
-    if (!levelOpen(logbook.career, stage, n))
-      return toast(n === 2 ? L("이 스테이지를 표준으로 이기면 열립니다.") : L("스테이지 10을 이기면 열립니다."));
-    level = n;
+    level = +a.at(-1);
     return mapsMenu();
   }
   if (a.startsWith("map")) {
-    const n = +a.slice(3);
-    if (!stageOpen(logbook.career, n)) return toast(L("앞 스테이지를 이기면 열립니다."));
-    stage = n;
-    if (!levelOpen(logbook.career, stage, level)) level = 1;
+    aim(+a.slice(3));
     return mapsMenu();
   }
   hangarAction(a);

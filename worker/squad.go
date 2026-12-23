@@ -46,13 +46,6 @@ func squad() int32 {
 	}
 	now := time.Now().UnixMilli()
 	st := roomState{Born: now, since: now}
-	st.career = func(person string, want [7]int) ([7]int, bool) {
-		book, err := openLogbook(person)
-		if err != nil {
-			return want, false
-		}
-		return readCareer(book.Doc).fit(want), true
-	}
 	last, next := int64(0), now
 	for {
 		// On the ground the first message starts a round.

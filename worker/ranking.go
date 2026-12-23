@@ -4,29 +4,9 @@ package main
 
 import "encoding/json"
 
-type finish struct {
-	Score   int  `json:"score"`
-	Cleared bool `json:"cleared"`
-	Ship    int  `json:"ship"`
-	Gun     int  `json:"gun"`
-	Aux     int  `json:"aux"`
-}
-
-type category struct {
-	Stage      int     `json:"stage"`
-	Difficulty int     `json:"difficulty"`
-	Size       int     `json:"size"`
-	Season     int     `json:"season"`
-	Result     *finish `json:"result,omitempty"`
-}
-
 // An authenticated pilot holds one best per category. For a squadron,
 // the flight leader owns the score and only their loadout is recorded.
 // Combat is simulated on the leader's device. These are friendly rankings.
-//
-// Season one holds the scores of the first rules: boards 0 to 119, which
-// nothing writes to any more. Season two starts at board 1000, with the
-// remixes as a fourth difficulty and the endless front as stage ten.
 //
 //go:wasmexport ranking
 func ranking() int32 {
@@ -35,35 +15,17 @@ func ranking() int32 {
 		return fail("Members only")
 	}
 	var q category
-	if json.Unmarshal(t.Input, &q) != nil || q.Season < 1 || q.Season > 2 ||
-		q.Stage < 0 || q.Difficulty < 0 || q.Size < 1 || q.Size > 4 {
+	if json.Unmarshal(t.Input, &q) != nil {
 		return fail("Invalid board")
 	}
-	board := 0
-	if q.Season == 1 {
-		if q.Stage >= 10 || q.Difficulty >= 3 || q.Result != nil {
-			return fail("Invalid board")
-		}
-		board = (q.Stage*3+q.Difficulty)*4 + q.Size - 1
-	} else {
-		if q.Stage > 10 || q.Difficulty > 3 || (q.Stage == 10 && q.Difficulty != 1) {
-			return fail("Invalid board")
-		}
-		board = 1000 + (q.Stage*4+q.Difficulty)*4 + q.Size - 1
+	board, ok := q.board()
+	if !ok {
+		return fail("Invalid board")
 	}
 	account := t.Person.ID
 	if f := q.Result; f != nil {
-		if f.Score <= 0 || f.Score > 999999999 || f.Ship < 0 || f.Ship >= 4 || f.Gun < 0 || f.Gun >= 16 || f.Aux < 0 || f.Aux >= 16 {
+		if !f.valid() {
 			return fail("Invalid score")
-		}
-		// A board only shows what the pilot's own career has opened.
-		book, err := openLogbook(account)
-		if err != nil {
-			return fail("Career unavailable")
-		}
-		open := readCareer(book.Doc).opened()
-		if open[kindShip]>>f.Ship&1 == 0 || open[kindGun]>>f.Gun&1 == 0 || open[kindSub]>>f.Aux&1 == 0 {
-			return fail("Locked loadout")
 		}
 		if exec("INSERT INTO pilots(account) VALUES(?) ON CONFLICT(account) DO NOTHING", account) != nil {
 			return fail("Pilot unavailable")
@@ -73,7 +35,7 @@ func ranking() int32 {
 			won = 1
 		}
 		// The comparison is atomic, including when a client retries after a timeout.
-		err = exec(`INSERT INTO records(board,callsign,score,cleared,ship,primary_id,support_id)
+		err := exec(`INSERT INTO records(board,callsign,score,cleared,ship,primary_id,support_id)
  VALUES(?,(SELECT callsign FROM pilots WHERE account=?),?,?,?,?,?)
  ON CONFLICT(board,callsign) DO UPDATE SET
  score=excluded.score,cleared=excluded.cleared,ship=excluded.ship,

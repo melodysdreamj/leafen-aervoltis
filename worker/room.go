@@ -42,7 +42,6 @@ func beat(phase int) int64 {
 type pilot struct {
 	ID    string `json:"id"`
 	Load  [7]int `json:"load"`
-	Pool  string `json:"pool,omitempty"`
 	Pick  int    `json:"pick"`
 	Build int    `json:"build"`
 	Ready bool   `json:"ready"`
@@ -67,46 +66,15 @@ type roomState struct {
 	Calls int   `json:"calls"`
 	Rest  bool  `json:"rest,omitempty"`
 
-	phase   int
-	since   int64
-	fresh   bool
-	cleared map[string]clearance
-	// career reads what a member may fly; nil where there is no server.
-	career func(person string, want [7]int) ([7]int, bool)
-}
-
-// clearance is what a member asked to fly and what their career allows.
-type clearance struct {
-	want, may [7]int
-	at        int64
-}
-
-// clear keeps a member's locked weapons on the ground. A blueprint chosen a
-// moment ago may still be on its way to the career, so a refusal is looked
-// at again soon. Guests have no career here; their screen keeps to its own.
-func (st *roomState) clear(person string, want [7]int, now int64) [7]int {
-	v, known := st.cleared[person]
-	if !known || v.want != want || (v.may != want && now-v.at > 1500) {
-		v = clearance{want: want, may: want, at: now}
-		if st.career != nil {
-			st.Calls++
-			if may, ok := st.career(person, want); ok {
-				v.may = may
-			}
-		}
-		if st.cleared == nil {
-			st.cleared = map[string]clearance{}
-		}
-		st.cleared[person] = v
-	}
-	return v.may
+	phase int
+	since int64
+	fresh bool
 }
 
 // accept takes one message and says whether the others should hear of it now.
 func (st *roomState) accept(person, guest, raw string, now int64) bool {
 	var p pilot
-	if len(raw) > 50000 || json.Unmarshal([]byte(raw), &p) != nil || len(p.ID) != 16 || strings.Trim(p.ID, "0123456789abcdef") != "" ||
-		len(p.Pool) > 18 || strings.Trim(p.Pool, "0123456789abcdef") != "" {
+	if len(raw) > 50000 || json.Unmarshal([]byte(raw), &p) != nil || len(p.ID) != 16 || strings.Trim(p.ID, "0123456789abcdef") != "" {
 		return false
 	}
 	if guest != "" {
@@ -145,7 +113,7 @@ func (st *roomState) accept(person, guest, raw string, now int64) bool {
 		return false
 	}
 	old := st.Slots[seat]
-	news := old == nil || old.Ready != p.Ready || old.Build != p.Build || old.Pool != p.Pool
+	news := old == nil || old.Ready != p.Ready || old.Build != p.Build
 	if seat == 0 {
 		if len(p.Frame) > 0 {
 			news = news || p.Frame != st.Frame
@@ -155,12 +123,7 @@ func (st *roomState) accept(person, guest, raw string, now int64) bool {
 	}
 	p.Frame, p.Seat, p.Phase = "", 0, 0
 	p.seen = now
-	for i, m := range []int{15, 15, 7, 1, 1, 3, 7} {
-		p.Load[i] = max(0, min(p.Load[i], m))
-	}
-	if person != "" && guest == "" {
-		p.Load = st.clear(person, p.Load, now)
-	}
+	p.Load = fit(p.Load)
 	news = news || old.Load != p.Load
 	p.X = max(-1, min(480, p.X))
 	p.Y = max(-1, min(720, p.Y))

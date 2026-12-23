@@ -118,7 +118,7 @@ const languageCode = (requested) => {
 };
 let language = "ko",
   manualLanguage = false;
-// L("다음 해금까지 {n}", { n: 3 }): looks the Korean text up and fills the gaps.
+// L("최고 기록 {n}회차", { n: 3 }): looks the Korean text up and fills the gaps.
 function L(key, values) {
   const text = dictionaries[language]?.[messageIds[key]] ?? key;
   return values ? text.replace(/\{(\w+)\}/g, (all, name) => values[name] ?? all) : text;

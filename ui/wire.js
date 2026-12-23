@@ -3,7 +3,7 @@
 // read it. Every value is checked before it reaches the game: a frame comes
 // from another device. A new layout gets a new BUILD, and squadrons only fly
 // with the same one.
-const BUILD = 32;
+const BUILD = 33;
 const plain = [
   "map endless difficulty t score kills combo boss warning win end leg legAt round roundAt tier freeze grazes",
   "peak ground elites mids bosses tip tipAt danger chorus unison placing record drafts nextMap laws law lawAt",
@@ -191,7 +191,6 @@ function readSeat(p) {
   return {
     id: p.id.slice(0, 16),
     load: [15, 15, 7, 1, 1, 3, 7].map((top, i) => whole(p.load?.[i], top)),
-    pool: typeof p.pool === "string" && /^[0-9a-f]{0,18}$/.test(p.pool) ? p.pool : "",
     pick: whole(p.pick, 1 << 20),
     build: whole(p.build, 1 << 20),
     ready: !!p.ready,
@@ -201,8 +200,3 @@ function readSeat(p) {
     ult: whole(p.ult, 1e6),
   };
 }
-const poolText = (set) => [...set].reduce((s, i) => hexSet(s, i), "");
-const readPool = (text) => {
-  const list = modules.map((_, i) => i).filter((i) => hexHas(text, i));
-  return list.length >= 9 ? list : starterModules;
-};
